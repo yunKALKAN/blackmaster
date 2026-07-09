@@ -1,0 +1,46 @@
+﻿# Bağımlılıklar
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Ortam ve sırlar
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+*.secret
+config/env.json
+
+# Build / dağıtım
+dist/
+build/
+coverage/
+*.exe
+*.dll
+*.so
+*.dylib
+mios.exe
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Loglar ve çalışma verisi
+*.log
+logs/
+cache/
+data/runtime/
+artifacts/tmp/
+
+# Go
+*.test
+vendor/

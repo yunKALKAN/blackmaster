@@ -1,0 +1,133 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mucize.io/treasury/registry-schema.json",
+  "title": "Treasury Registry Schema",
+  "description": "MIOS Treasury Registry şema doğrulaması",
+  "type": "object",
+  "required": ["version", "wallets", "vaults", "policies"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Registry sürümü (Semantic Versioning)"
+    },
+    "wallets": {
+      "type": "array",
+      "description": "Cüzdan kayıtları",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "address", "role", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Cüzdan benzersiz tanımlayıcısı"
+          },
+          "name": {
+            "type": "string",
+            "description": "Cüzdan adı"
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^0x[a-fA-F0-9]{40}$",
+            "description": "Ethereum adresi"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["MAIN_WALLET", "TREASURY_BANK", "BRIDGE_WALLET", "TARGET_VAULT", "RESCUE_VAULT", "BACKUP_CENTER", "ORACLE_WALLET", "NFT_RECEIPT", "COURIER_TRANSFER"],
+            "description": "Cüzdan rolü"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ENABLED", "DISABLED", "FROZEN", "ARCHIVED"],
+            "description": "Cüzdan durumu"
+          },
+          "chain": {
+            "type": "string",
+            "default": "ethereum",
+            "description": "Blockchain ağı"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["READ", "PROPOSAL", "EXECUTE", "MULTI_SIG"]
+            },
+            "description": "Cüzdan izinleri"
+          }
+        }
+      }
+    },
+    "vaults": {
+      "type": "array",
+      "description": "Vault kayıtları",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "asset", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Vault benzersiz tanımlayıcısı"
+          },
+          "name": {
+            "type": "string",
+            "description": "Vault adı"
+          },
+          "asset": {
+            "type": "string",
+            "description": "Varlık türü (ETH, SOL, USDC vb.)"
+          },
+          "balance": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Vault bakiyesi"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ENABLED", "DISABLED", "FROZEN"],
+            "description": "Vault durumu"
+          },
+          "reserve": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Minimum rezerv miktarı"
+          }
+        }
+      }
+    },
+    "policies": {
+      "type": "array",
+      "description": "Politika kayıtları",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "status"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Politika benzersiz tanımlayıcısı"
+          },
+          "name": {
+            "type": "string",
+            "description": "Politika adı"
+          },
+          "description": {
+            "type": "string",
+            "description": "Politika açıklaması"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "INACTIVE", "WARNING"],
+            "description": "Politika durumu"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Politika aktif mi"
+          },
+          "version": {
+            "type": "string",
+            "description": "Politika sürümü"
+          }
+        }
+      }
+    }
+  }
+}

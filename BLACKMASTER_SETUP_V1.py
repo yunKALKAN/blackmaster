@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+from genesis.compiler import GenesisCompiler
+
+
+def main():
+    GenesisCompiler().run()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,4 +1,4 @@
-﻿package factory
+package factory
 
 type Factory interface {
 Name() string

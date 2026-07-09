@@ -1,4 +1,4 @@
-﻿package bootstrap
+package bootstrap
 
 func (m *Manager) Start() error {
 

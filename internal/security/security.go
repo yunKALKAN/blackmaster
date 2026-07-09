@@ -1,3 +1,3 @@
-﻿package security
+package security
 
 type Security struct{}

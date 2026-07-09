@@ -1,4 +1,4 @@
-﻿package commandbus
+package commandbus
 
 import (
 "errors"

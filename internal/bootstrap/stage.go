@@ -1,4 +1,4 @@
-﻿package bootstrap
+package bootstrap
 
 type BootstrapStage interface{
 

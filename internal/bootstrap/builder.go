@@ -1,4 +1,4 @@
-﻿package bootstrap
+package bootstrap
 
 import "github.com/mucize/mios/internal/core"
 

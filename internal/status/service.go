@@ -1,4 +1,4 @@
-﻿package status
+package status
 
 type Item struct {
 Name   string

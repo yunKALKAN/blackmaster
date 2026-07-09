@@ -1,4 +1,4 @@
-﻿package kernel
+package kernel
 
 func (k *Kernel) Container() interface{}{
 

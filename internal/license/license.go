@@ -1,3 +1,3 @@
-﻿package license
+package license
 
 type License struct{}

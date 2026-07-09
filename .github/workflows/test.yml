@@ -38,6 +38,10 @@ jobs:
       - name: Verify modules
         run: go mod verify
 
+      # Go "invalid BOM in the middle of the file" kapisi
+      - name: Check Go sources for BOM
+        run: python3 scripts/check_bom.py
+
       - name: Vet
         run: go vet ./...
 

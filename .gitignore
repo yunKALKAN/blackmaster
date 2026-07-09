@@ -1,11 +1,11 @@
-﻿# Bağımlılıklar
+# Bagimliliklar
 node_modules/
 .venv/
 venv/
 __pycache__/
 *.pyc
 
-# Ortam ve sırlar
+# Ortam ve sirlar
 .env
 .env.*
 !.env.example
@@ -15,10 +15,12 @@ secrets/
 *.secret
 config/env.json
 
-# Build / dağıtım
+# Build / dagitim
 dist/
 build/
 coverage/
+coverage.out
+coverage.html
 *.exe
 *.dll
 *.so
@@ -34,7 +36,7 @@ mios.exe
 .DS_Store
 Thumbs.db
 
-# Loglar ve çalışma verisi
+# Loglar ve calisma verisi
 *.log
 logs/
 cache/

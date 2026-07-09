@@ -1,4 +1,4 @@
-﻿package plugin
+package plugin
 
 import "github.com/mucize/mios/internal/core"
 

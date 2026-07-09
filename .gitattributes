@@ -1,0 +1,11 @@
+# Kaynak dosyalar UTF-8 (BOM'suz) — Go BOM hatasini onler
+* text=auto eol=lf
+*.go text eol=lf working-tree-encoding=UTF-8
+*.mod text eol=lf
+*.sum text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf

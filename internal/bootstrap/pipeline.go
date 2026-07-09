@@ -1,4 +1,4 @@
-﻿package bootstrap
+package bootstrap
 
 type Stage struct {
 Name string

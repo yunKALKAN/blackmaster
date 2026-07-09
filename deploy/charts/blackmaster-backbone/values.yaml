@@ -1,0 +1,25 @@
+global:
+  domain: mucize.io
+
+gateway:
+  name: blackmaster-sni-gateway
+
+msp001:
+  replicaCount: 2
+  image:
+    repository: mios/msp001-gatekeeper
+    tag: "v1.1"
+    pullPolicy: IfNotPresent
+  routing:
+    sniHosts:
+      - msp001.mucize.io
+      - gatekeeper.mucize.io
+    timeout: 15s
+
+blackmaster:
+  routing:
+    sniHosts:
+      - blackmaster.mucize.io
+      - api.mucize.io
+    retryAttempts: 3
+    perTryTimeout: 5s

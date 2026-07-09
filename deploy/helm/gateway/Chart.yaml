@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gateway
+description: Istio SNI Gateway + VirtualService (Dynamic Host Mapping)
+type: application
+version: 0.1.0
+appVersion: "1.1.0"

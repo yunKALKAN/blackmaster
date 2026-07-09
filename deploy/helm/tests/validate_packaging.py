@@ -60,9 +60,14 @@ def main() -> int:
     must_contain(
         "gateway/templates/virtualservice.yaml",
         "sniHosts",
+        "blackmaster.serviceHost",
+        "msp001.serviceHost",
+        "retryAttempts",
+    )
+    must_contain(
+        "gateway/values.yaml",
         "blackmaster-service",
         "msp001-gatekeeper",
-        "retryAttempts",
     )
     must_contain("gateway/templates/gateway.yaml", "PASSTHROUGH")
 

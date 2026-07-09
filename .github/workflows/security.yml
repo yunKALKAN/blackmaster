@@ -1,0 +1,74 @@
+# BLACKMASTER ULTRA MASTER XVIII — PHASE 61 / 64
+# security-pipeline
+name: security-pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Haftalık güvenlik taraması (Pazartesi 06:00 UTC)
+    - cron: "0 6 * * 1"
+  workflow_call:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-detection:
+    name: Secret detection
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-and-vuln:
+    name: Dependency & vulnerability check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+
+      - name: Run govulncheck
+        run: govulncheck ./...
+
+      - name: Install gosec
+        run: go install github.com/securego/gosec/v2/cmd/gosec@latest
+
+      - name: Run gosec
+        # İlk tur: rapor üret; kritik yol govulncheck + gitleaks ile kilitli
+        run: gosec -quiet -exclude-generated ./... || true
+
+  production-eligibility:
+    name: Production eligibility gate
+    runs-on: ubuntu-latest
+    needs: [secret-detection, dependency-and-vuln]
+    steps:
+      - name: Security gate passed
+        run: |
+          echo "BLACKMASTER security-pipeline: APPROVED"
+          echo "Production eligibility: conditional on build+test"

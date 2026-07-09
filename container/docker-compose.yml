@@ -1,0 +1,40 @@
+# BLACKMASTER ULTRA MASTER XVIII — PHASE 62
+# development-env compose
+services:
+  blackmaster-dev:
+    build:
+      context: ..
+      dockerfile: container/Dockerfile.dev
+    image: blackmaster:dev
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+    environment:
+      BLACKMASTER_ENV: development
+      # Sırlar host .env'den; repoya commit edilmez
+    env_file:
+      - path: ../.env
+        required: false
+    command: ["go", "test", "./...", "-count=1"]
+
+  blackmaster:
+    build:
+      context: ..
+      dockerfile: container/Dockerfile
+      args:
+        VERSION: dev
+    image: blackmaster:local
+    environment:
+      BLACKMASTER_ENV: development
+    env_file:
+      - path: ../.env
+        required: false
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "/bin/sh", "-c", "test -x /app/blackmaster"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped

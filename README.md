@@ -1,77 +1,102 @@
-﻿# BLACKMASTER ULTRA MASTER CORE
+# BLACKMASTER ULTRA MASTER CORE
 
 **MucizeCHAIN Intelligence Stack · AI Agent Economy · Trust Infrastructure**
 
-Bu depo, MucizeWork / MucizeCHAIN ekosisteminin **BLACKMASTER ULTRA MASTER** çekirdek mimarisini barındırır.
+Autonomous Economic Operating System çekirdeği.
 
-## İlk kilit commit
+```text
+Human Intent
+  → AI Agent Network
+  → Trust Verification
+  → Economic Decision
+  → Autonomous Execution
+  → Settlement
+  → Learning Memory
+```
 
-`
-BLACKMASTER ULTRA MASTER CORE
-+
-MucizeCHAIN Intelligence Stack
-+
-AI Agent Economy
-+
-Trust Infrastructure
-`
+## Repository
+
+| Alan | Değer |
+|------|--------|
+| GitHub | https://github.com/yunKALKAN/blackmaster |
+| Local | `C:\Mucize_EAIOS\MIOS` |
+| Branch | `main` |
 
 ## Kök yapı
 
-`	ext
+```text
 blackmaster/
-├── apps/
-├── core/
-├── agents/
-├── intelligence/
-├── treasury/
-├── governance/
-├── trust/
-├── chain/
-├── finance/
-├── security/
-├── memory/
-├── sdk/
-├── docs/
-├── tests/
+├── .github/workflows/   # XVIII CI/CD
+├── container/           # XVIII container layer
+├── quality/             # XVIII quality engine
+├── security/            # XVIII security automation
+├── operations/          # XVIII release/ops
+├── apps/ core/ agents/ intelligence/
+├── treasury/ governance/ trust/ chain/ finance/
+├── memory/ sdk/ docs/ tests/
+├── cmd/mios/            # Go CLI entry
+├── internal/            # Go kernel & domain
 └── README.md
-`
+```
 
-## Geliştirme akışı
+## DevOps durumu
 
-`	ext
-LOCAL POWERSHELL
-↓
-BLACKMASTER SOURCE
-↓
-GIT COMMIT
-↓
-GITHUB REPOSITORY
-↓
-CI/CD
-↓
-TEST PIPELINE
-↓
-PRODUCTION BUILD
-`
+| Blok | Durum |
+|------|--------|
+| **XVIII** DevOps Core | Mimari kilit + **implementasyon aktif** |
+| **XIX** Production Runtime | Mimari kilit |
+| **XX** Autonomous Infra / Self-Healing | Mimari kilit |
 
-## Güvenlik protokolleri
+Detay: `docs/devops/`
 
-- Multi-Sig (kritik imzalar)
-- 2-Stage Approval
-- MEV Guard / private routing
-- Private RPC
-- Immutable Logging
+### CI/CD pipeline
 
-## Yerel komutlar
-
-`powershell
-cd C:\Mucize_EAIOS\MIOS
-git status
-git add .
-git commit -m "mesaj"
+```text
 git push origin main
-`
+  → test-pipeline
+  → build-pipeline
+  → security-pipeline
+  → (tag v*) release-pipeline
+```
+
+### Yerel komutlar
+
+```powershell
+cd C:\Mucize_EAIOS\MIOS
+go test ./... -count=1
+go build -o dist/blackmaster ./cmd/mios
+# Make (Git Bash / WSL): make test | make build | make security
+```
+
+```powershell
+docker build -f container/Dockerfile -t blackmaster:local .
+docker compose -f container/docker-compose.yml build
+```
+
+## Güvenlik — ASLA commit edilmez
+
+- `.env` / private key / seed / wallet secret / API credential
+
+Sadece: public address, kaynak, test, dokümantasyon.
+
+Protokoller: Multi-Sig · 2-Stage Approval · MEV Guard · Private RPC · Immutable Logging (CFEL)
+
+## Geliştirme prensibi
+
+```text
+AMAÇ → BİLEŞENLER → KATMAN MODELİ → VERİ AKIŞI → ENTEGRASYON → IMPLEMENTATION
+```
+
+Her blok: mimari → implementasyon → test → commit → production hazırlığı
+
+## İlk kilit commit
+
+```text
+BLACKMASTER ULTRA MASTER CORE
++ MucizeCHAIN Intelligence Stack
++ AI Agent Economy
++ Trust Infrastructure
+```
 
 ---
 

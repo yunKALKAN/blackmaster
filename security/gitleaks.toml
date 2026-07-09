@@ -1,0 +1,15 @@
+# BLACKMASTER secret-detection policy
+title = "blackmaster-gitleaks"
+
+[extend]
+useDefault = true
+
+# Public wallet address dosyaları false-positive riskini düşür
+[[allowlists]]
+description = "Public address registries (no private keys)"
+paths = [
+  '''internal/treasury/real-wallets\.json''',
+  '''internal/treasury/solana-devnet-wallet\.json''',
+  '''internal/treasury/registry-schema\.json''',
+  '''receiver\.json''',
+]

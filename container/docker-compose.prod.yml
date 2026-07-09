@@ -1,0 +1,40 @@
+# BLACKMASTER ULTRA MASTER XVIII — PHASE 62
+# production-image compose
+services:
+  blackmaster:
+    build:
+      context: ..
+      dockerfile: container/Dockerfile
+      args:
+        VERSION: ${VERSION:-production}
+    image: blackmaster:${VERSION:-latest}
+    environment:
+      BLACKMASTER_ENV: production
+    # Secret'lar: Docker secrets / orchestrator vault — asla image içinde
+    secrets:
+      - blackmaster_env
+    ports:
+      - "8080:8080"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "/bin/sh", "-c", "test -x /app/blackmaster"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: always
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+secrets:
+  blackmaster_env:
+    file: ${BLACKMASTER_SECRET_FILE:-./secrets/blackmaster.env}

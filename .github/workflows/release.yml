@@ -1,0 +1,148 @@
+# BLACKMASTER ULTRA MASTER XVIII — PHASE 61 / 65
+# release-pipeline
+name: release-pipeline
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Sürüm etiketi (ör. v0.8.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Pre-release validation
+    uses: ./.github/workflows/test.yml
+
+  security:
+    name: Pre-release security
+    uses: ./.github/workflows/security.yml
+
+  build-release:
+    name: Build multi-platform artifacts
+    needs: [validate, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    strategy:
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: windows
+            goarch: amd64
+          - goos: darwin
+            goarch: amd64
+          - goos: darwin
+            goarch: arm64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Resolve version
+        id: ver
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        shell: bash
+        run: |
+          EXT=""
+          if [[ "${{ matrix.goos }}" == "windows" ]]; then EXT=".exe"; fi
+          OUT="dist/blackmaster-${{ steps.ver.outputs.version }}-${{ matrix.goos }}-${{ matrix.goarch }}${EXT}"
+          mkdir -p dist
+          go build -trimpath \
+            -ldflags="-s -w -X main.Version=${{ steps.ver.outputs.version }}" \
+            -o "${OUT}" ./cmd/mios
+          echo "artifact=${OUT}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload matrix artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/
+          retention-days: 30
+
+  publish:
+    name: Publish GitHub Release
+    needs: [build-release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          pattern: release-*
+          merge-multiple: true
+
+      - name: Resolve version
+        id: ver
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checksums
+        working-directory: release-assets
+        run: |
+          find . -type f -name 'blackmaster-*' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.version }}
+          name: BLACKMASTER ${{ steps.ver.outputs.version }}
+          body: |
+            ## BLACKMASTER ULTRA MASTER CORE
+
+            Production release artifacts.
+
+            ### Security
+            - Pre-release test-pipeline: passed
+            - Pre-release security-pipeline: passed
+            - Secrets: never packaged (.env / keys excluded)
+
+            ### Checksums
+            See `SHA256SUMS.txt` in assets.
+          files: |
+            release-assets/*
+          draft: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

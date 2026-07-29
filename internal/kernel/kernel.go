@@ -1,4 +1,4 @@
-package kernel
+﻿package kernel
 
 import (
 "sync"
@@ -17,42 +17,35 @@ import (
 type State string
 
 const (
-StateStopped State="STOPPED"
-StateBooting State="BOOTING"
-StateRunning State="RUNNING"
+StateStopped State = "STOPPED"
+StateBooting State = "BOOTING"
+StateRunning State = "RUNNING"
 )
 
-type Kernel struct{
-
+type Kernel struct {
 mu sync.RWMutex
 
 state State
 
 container *core.Container
+registry  *Registry
 
 cfg *config.Config
-
 log *logger.Logger
 
 runtime *runtime.Runtime
 
 eventbus *eventbus.EventBus
-
 scheduler *scheduler.Scheduler
-
-agents *agent.Registry
-
-commands *commandbus.Bus
-
-services *service.Registry
+agents    *agent.Registry
+commands  *commandbus.Bus
+services  *service.Registry
 }
 
-func NewKernel()*Kernel{
-
+func NewKernel() *Kernel {
 return &Kernel{
-
-state:StateStopped,
-
-container:core.NewContainer(),
+state:     StateStopped,
+container: core.NewContainer(),
+registry:  NewRegistry(),
 }
 }

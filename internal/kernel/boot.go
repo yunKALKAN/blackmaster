@@ -48,9 +48,23 @@ k.agents = agent.New()
 k.commands = commandbus.New()
 k.services = service.New()
 
-for _, name := range defaultModules {
-k.runtime.Register(name)
-k.registry.Register(NewNamedModule(name))
+// Register real lifecycle modules.
+k.registry.Register(NewLoggerModule())
+k.registry.Register(NewEventBusModule())
+
+// Temporary registrations until real modules are implemented.
+k.runtime.Register("Kernel")
+k.runtime.Register("Runtime")
+k.runtime.Register("Logger")
+k.runtime.Register("Config")
+k.runtime.Register("EventBus")
+k.runtime.Register("Scheduler")
+k.runtime.Register("AgentRegistry")
+k.runtime.Register("CommandBus")
+k.runtime.Register("ServiceRegistry")
+
+if err := k.registry.StartAll(); err != nil {
+return err
 }
 
 k.eventbus.Subscribe("system.boot", func(e eventbus.Event) {

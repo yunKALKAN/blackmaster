@@ -12,13 +12,23 @@ if k.state == StateStopped {
 return nil
 }
 
-k.log.Info("Kernel shutting down")
+if k.registry != nil {
+if err := k.registry.StopAll(); err != nil {
+return err
+}
+}
 
 if k.runtime != nil {
-_ = k.runtime.Stop()
+if err := k.runtime.Stop(); err != nil {
+return err
+}
 }
 
 k.state = StateStopped
+
+if k.log != nil {
+k.log.Info("Kernel shutdown complete")
+}
 
 fmt.Println("[Kernel] Shutdown Complete")
 

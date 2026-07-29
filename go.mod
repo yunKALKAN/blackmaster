@@ -1,4 +1,4 @@
-﻿module github.com/mucize/mios
+module github.com/mucize/mios
 
 go 1.26.5
 

@@ -46,3 +46,4 @@ artifacts/tmp/
 # Go
 *.test
 vendor/
+*.bak

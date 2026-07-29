@@ -1,10 +1,10 @@
-{
+﻿{
   "app_name": "BLACKMASTER",
   "version": "0.1.0",
   "env": "development",
   "chain": "ethereum",
   "network": "mainnet",
-  "rpc_url": "https://mainnet.infura.io/v3/YOUR_INFURA_KEY",
+  "rpc_url": "",
   "wallet": "",
   "timeout": 30,
   "max_retries": 3,

@@ -1,6 +1,6 @@
-module github.com/mucize/mios
+﻿module github.com/mucize/mios
 
-go 1.26.3
+go 1.26.5
 
 require (
 	github.com/blendle/zapdriver v1.3.1 // indirect

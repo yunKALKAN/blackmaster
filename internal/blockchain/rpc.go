@@ -19,7 +19,7 @@ type RPCClient struct {
 	logger *logger.Logger
 }
 
-// NewRPCClient yeni bir RPC istemcisi oluşturur
+// NewRPCClient yeni bir RPC istemcisi oluÅŸturur
 func NewRPCClient(rpcURL string) (*RPCClient, error) {
 	if rpcURL == "" {
 		return nil, ErrInvalidConfig
@@ -34,13 +34,13 @@ func NewRPCClient(rpcURL string) (*RPCClient, error) {
 	}, nil
 }
 
-// Ping RPC bağlantısını test eder
+// Ping RPC baÄŸlantÄ±sÄ±nÄ± test eder
 func (r *RPCClient) Ping(ctx context.Context) error {
 	_, err := r.GetSlot(ctx)
 	return err
 }
 
-// GetSlot mevcut slot numarasını döndürür
+// GetSlot mevcut slot numarasÄ±nÄ± dÃ¶ndÃ¼rÃ¼r
 func (r *RPCClient) GetSlot(ctx context.Context) (uint64, error) {
 	result, err := r.call(ctx, "getSlot", []any{})
 	if err != nil {
@@ -49,13 +49,13 @@ func (r *RPCClient) GetSlot(ctx context.Context) (uint64, error) {
 
 	slot, ok := result.(float64)
 	if !ok {
-		return 0, fmt.Errorf("geçersiz slot formatı")
+		return 0, fmt.Errorf("geÃ§ersiz slot formatÄ±")
 	}
 
 	return uint64(slot), nil
 }
 
-// GetBlockHeight mevcut block height'ı döndürür
+// GetBlockHeight mevcut block height'Ä± dÃ¶ndÃ¼rÃ¼r
 func (r *RPCClient) GetBlockHeight(ctx context.Context) (uint64, error) {
 	result, err := r.call(ctx, "getBlockHeight", []any{})
 	if err != nil {
@@ -64,20 +64,20 @@ func (r *RPCClient) GetBlockHeight(ctx context.Context) (uint64, error) {
 
 	height, ok := result.(float64)
 	if !ok {
-		return 0, fmt.Errorf("geçersiz block height formatı")
+		return 0, fmt.Errorf("geÃ§ersiz block height formatÄ±")
 	}
 
 	return uint64(height), nil
 }
 
-// GetVersion node versiyonunu döndürür
+// GetVersion node versiyonunu dÃ¶ndÃ¼rÃ¼r
 func (r *RPCClient) GetVersion(ctx context.Context) (string, error) {
 	result, err := r.call(ctx, "getVersion", []any{})
 	if err != nil {
 		return "", err
 	}
 
-	// Sonuç map formatında gelebilir
+	// SonuÃ§ map formatÄ±nda gelebilir
 	if resultMap, ok := result.(map[string]any); ok {
 		if solanaCore, ok := resultMap["solana-core"].(string); ok {
 			return solanaCore, nil
@@ -87,7 +87,7 @@ func (r *RPCClient) GetVersion(ctx context.Context) (string, error) {
 	return "unknown", nil
 }
 
-// GetGenesisHash genesis hash'ını döndürür
+// GetGenesisHash genesis hash'Ä±nÄ± dÃ¶ndÃ¼rÃ¼r
 func (r *RPCClient) GetGenesisHash(ctx context.Context) (string, error) {
 	result, err := r.call(ctx, "getGenesisHash", []any{})
 	if err != nil {
@@ -98,14 +98,14 @@ func (r *RPCClient) GetGenesisHash(ctx context.Context) (string, error) {
 		return hash, nil
 	}
 
-	return "", fmt.Errorf("geçersiz genesis hash formatı")
+	return "", fmt.Errorf("geÃ§ersiz genesis hash formatÄ±")
 }
 
-// call genel RPC çağrısı yapar
+// call genel RPC Ã§aÄŸrÄ±sÄ± yapar
 func (r *RPCClient) call(ctx context.Context, method string, params []any) (any, error) {
-	r.logger.Info(fmt.Sprintf("RPC çağrısı: %s", method))
+	r.logger.Info(fmt.Sprintf("RPC Ã§aÄŸrÄ±sÄ±: %s", method))
 
-	// JSON-RPC request formatı
+	// JSON-RPC request formatÄ±
 	request := map[string]any{
 		"jsonrpc": "2.0",
 		"id":      1,
@@ -116,13 +116,13 @@ func (r *RPCClient) call(ctx context.Context, method string, params []any) (any,
 	// JSON encode
 	requestBody, err := json.Marshal(request)
 	if err != nil {
-		return nil, fmt.Errorf("JSON encode hatası: %w", err)
+		return nil, fmt.Errorf("JSON encode hatasÄ±: %w", err)
 	}
 
-	// HTTP request oluştur
+	// HTTP request oluÅŸtur
 	req, err := http.NewRequestWithContext(ctx, "POST", r.rpcURL, bytes.NewBuffer(requestBody))
 	if err != nil {
-		return nil, fmt.Errorf("request oluşturma hatası: %w", err)
+		return nil, fmt.Errorf("request oluÅŸturma hatasÄ±: %w", err)
 	}
 
 	req.Header.Set("Content-Type", "application/json")
@@ -130,7 +130,7 @@ func (r *RPCClient) call(ctx context.Context, method string, params []any) (any,
 	// Response al
 	resp, err := r.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("RPC hatası: %w", err)
+		return nil, fmt.Errorf("RPC hatasÄ±: %w", err)
 	}
 	defer resp.Body.Close()
 
@@ -140,7 +140,7 @@ func (r *RPCClient) call(ctx context.Context, method string, params []any) (any,
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("response okuma hatası: %w", err)
+		return nil, fmt.Errorf("response okuma hatasÄ±: %w", err)
 	}
 
 	r.logger.Info(fmt.Sprintf("RPC response: %s", string(body)))
@@ -148,10 +148,10 @@ func (r *RPCClient) call(ctx context.Context, method string, params []any) (any,
 	// JSON decode
 	var response map[string]any
 	if err := json.Unmarshal(body, &response); err != nil {
-		return nil, fmt.Errorf("JSON decode hatası: %w", err)
+		return nil, fmt.Errorf("JSON decode hatasÄ±: %w", err)
 	}
 
-	// Error kontrolü
+	// Error kontrolÃ¼
 	if errorMsg, ok := response["error"]; ok {
 		return nil, fmt.Errorf("RPC error: %v", errorMsg)
 	}
@@ -159,15 +159,43 @@ func (r *RPCClient) call(ctx context.Context, method string, params []any) (any,
 	// Result'u al
 	result, ok := response["result"]
 	if !ok {
-		return nil, fmt.Errorf("RPC response'de result bulunamadı")
+		return nil, fmt.Errorf("RPC response'de result bulunamadÄ±")
 	}
 
 	return result, nil
 }
 
-// Close RPC istemcisini kapatır
+// Close RPC istemcisini kapatÄ±r
 func (r *RPCClient) Close() error {
-	r.logger.Info("RPC client kapatılıyor")
-	// HTTP client'ın close metodu yok, sadece logluyoruz
+	r.logger.Info("RPC client kapatÄ±lÄ±yor")
+	// HTTP client'Ä±n close metodu yok, sadece logluyoruz
 	return nil
+}
+
+func (r *RPCClient) SendTransaction(ctx context.Context, encodedTx string) (string, error) {
+
+	result, err := r.call(
+		ctx,
+		"sendTransaction",
+		[]any{
+			encodedTx,
+			map[string]any{
+				"encoding":            "base64",
+				"skipPreflight":       false,
+				"preflightCommitment": "confirmed",
+			},
+		},
+	)
+
+	if err != nil {
+		return "", err
+	}
+
+	signature, ok := result.(string)
+
+	if !ok {
+		return "", fmt.Errorf("invalid transaction signature format")
+	}
+
+	return signature, nil
 }

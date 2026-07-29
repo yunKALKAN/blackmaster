@@ -9,7 +9,7 @@ import (
 	"github.com/mucize/mios/internal/logger"
 )
 
-// ContextKey context anahtarları için type
+// ContextKey context anahtarlarÃ„Â± iÃƒÂ§in type
 type ContextKey string
 
 const (
@@ -18,7 +18,7 @@ const (
 	ContextKeyRPC     ContextKey = "rpc"
 )
 
-// logWithContext context ile log mesajı oluşturur
+// logWithContext context ile log mesajÃ„Â± oluÃ…Å¸turur
 func logWithContext(ctx context.Context, msg string, chain, network, rpc string) string {
 	contextInfo := ""
 	if chain != "" {
@@ -45,7 +45,7 @@ type Client struct {
 	metrics *BlockchainMetrics
 }
 
-// NewClient yeni bir blockchain istemcisi oluşturur
+// NewClient yeni bir blockchain istemcisi oluÃ…Å¸turur
 func NewClient(cfg *Config, metrics *BlockchainMetrics) (*Client, error) {
 	if cfg == nil {
 		return nil, ErrInvalidConfig
@@ -59,7 +59,7 @@ func NewClient(cfg *Config, metrics *BlockchainMetrics) (*Client, error) {
 
 	rpcClient, err := NewRPCClient(cfg.RPCURL)
 	if err != nil {
-		log.Error(fmt.Sprintf("RPC client oluşturma hatası: %v", err))
+		log.Error(fmt.Sprintf("RPC client oluÃ…Å¸turma hatasÃ„Â±: %v", err))
 		return nil, fmt.Errorf("%w: %v", ErrRPCConnection, err)
 	}
 
@@ -70,19 +70,19 @@ func NewClient(cfg *Config, metrics *BlockchainMetrics) (*Client, error) {
 		metrics: metrics,
 	}
 
-	log.Info(fmt.Sprintf("Blockchain client oluşturuldu: %s", cfg.Network))
+	log.Info(fmt.Sprintf("Blockchain client oluÃ…Å¸turuldu: %s", cfg.Network))
 
 	return client, nil
 }
 
-// NewClientFromConfig config'den blockchain istemcisi oluşturur
+// NewClientFromConfig config'den blockchain istemcisi oluÃ…Å¸turur
 func NewClientFromConfig(cfg *config.Config, metrics *BlockchainMetrics) (*Client, error) {
 	if cfg == nil {
 		return nil, ErrInvalidConfig
 	}
 
-	// Control Plane'den config alması gerekir (Sprint 24.4)
-	// Şimdilik varsayılan değerler kullanıyoruz
+	// Control Plane'den config almasÃ„Â± gerekir (Sprint 24.4)
+	// Ã…Âimdilik varsayÃ„Â±lan deÃ„Å¸erler kullanÃ„Â±yoruz
 	blockchainCfg := &Config{
 		RPCURL:  getRPCURLFromEnv(),
 		Network: cfg.Env,
@@ -92,44 +92,44 @@ func NewClientFromConfig(cfg *config.Config, metrics *BlockchainMetrics) (*Clien
 	return NewClient(blockchainCfg, metrics)
 }
 
-// Name zincir adını döndürür (Chain interface implementasyonu)
+// Name zincir adÃ„Â±nÃ„Â± dÃƒÂ¶ndÃƒÂ¼rÃƒÂ¼r (Chain interface implementasyonu)
 func (c *Client) Name() string {
 	return "Solana"
 }
 
-// Network ağ adını döndürür (Chain interface implementasyonu)
+// Network aÃ„Å¸ adÃ„Â±nÃ„Â± dÃƒÂ¶ndÃƒÂ¼rÃƒÂ¼r (Chain interface implementasyonu)
 func (c *Client) Network() string {
 	return c.config.Network
 }
 
-// Health sağlık kontrolü yapar (Chain interface implementasyonu)
+// Health saÃ„Å¸lÃ„Â±k kontrolÃƒÂ¼ yapar (Chain interface implementasyonu)
 func (c *Client) Health(ctx context.Context) error {
-	c.logger.Info("Blockchain sağlık kontrolü başlatıldı")
+	c.logger.Info("Blockchain saÃ„Å¸lÃ„Â±k kontrolÃƒÂ¼ baÃ…Å¸latÃ„Â±ldÃ„Â±")
 
-	// RPC bağlantısını test et
+	// RPC baÃ„Å¸lantÃ„Â±sÃ„Â±nÃ„Â± test et
 	if err := c.rpc.Ping(ctx); err != nil {
-		c.logger.Error(fmt.Sprintf("Sağlık kontrolü başarısız: %v", err))
+		c.logger.Error(fmt.Sprintf("SaÃ„Å¸lÃ„Â±k kontrolÃƒÂ¼ baÃ…Å¸arÃ„Â±sÃ„Â±z: %v", err))
 		return fmt.Errorf("%w: %v", ErrHealthCheck, err)
 	}
 
-	c.logger.Info("Blockchain sağlık kontrolü başarılı")
+	c.logger.Info("Blockchain saÃ„Å¸lÃ„Â±k kontrolÃƒÂ¼ baÃ…Å¸arÃ„Â±lÃ„Â±")
 	return nil
 }
 
-// Status durum bilgilerini döndürür (Chain interface implementasyonu)
+// Status durum bilgilerini dÃƒÂ¶ndÃƒÂ¼rÃƒÂ¼r (Chain interface implementasyonu)
 func (c *Client) Status(ctx context.Context) (*Status, error) {
 	chain := c.Name()
 	network := c.Network()
 	rpc := c.config.RPCURL
 
-	msg := logWithContext(ctx, "Blockchain durumu sorgulanıyor", chain, network, rpc)
+	msg := logWithContext(ctx, "Blockchain durumu sorgulanÃ„Â±yor", chain, network, rpc)
 	c.logger.Info(msg)
 
 	start := time.Now()
 
 	slot, err := c.rpc.GetSlot(ctx)
 	if err != nil {
-		errMsg := logWithContext(ctx, fmt.Sprintf("Slot bilgisi alınamadı: %v", err), chain, network, rpc)
+		errMsg := logWithContext(ctx, fmt.Sprintf("Slot bilgisi alÃ„Â±namadÃ„Â±: %v", err), chain, network, rpc)
 		c.logger.Error(errMsg)
 		if c.metrics != nil {
 			c.metrics.IncrementRPCFailures()
@@ -139,7 +139,7 @@ func (c *Client) Status(ctx context.Context) (*Status, error) {
 
 	blockHeight, err := c.rpc.GetBlockHeight(ctx)
 	if err != nil {
-		errMsg := logWithContext(ctx, fmt.Sprintf("Block height alınamadı: %v", err), chain, network, rpc)
+		errMsg := logWithContext(ctx, fmt.Sprintf("Block height alÃ„Â±namadÃ„Â±: %v", err), chain, network, rpc)
 		c.logger.Error(errMsg)
 		if c.metrics != nil {
 			c.metrics.IncrementRPCFailures()
@@ -149,7 +149,7 @@ func (c *Client) Status(ctx context.Context) (*Status, error) {
 
 	version, err := c.rpc.GetVersion(ctx)
 	if err != nil {
-		errMsg := logWithContext(ctx, fmt.Sprintf("Versiyon bilgisi alınamadı: %v", err), chain, network, rpc)
+		errMsg := logWithContext(ctx, fmt.Sprintf("Versiyon bilgisi alÃ„Â±namadÃ„Â±: %v", err), chain, network, rpc)
 		c.logger.Error(errMsg)
 		if c.metrics != nil {
 			c.metrics.IncrementRPCFailures()
@@ -159,7 +159,7 @@ func (c *Client) Status(ctx context.Context) (*Status, error) {
 
 	genesisHash, err := c.rpc.GetGenesisHash(ctx)
 	if err != nil {
-		errMsg := logWithContext(ctx, fmt.Sprintf("Genesis hash alınamadı: %v", err), chain, network, rpc)
+		errMsg := logWithContext(ctx, fmt.Sprintf("Genesis hash alÃ„Â±namadÃ„Â±: %v", err), chain, network, rpc)
 		c.logger.Error(errMsg)
 		if c.metrics != nil {
 			c.metrics.IncrementRPCFailures()
@@ -170,7 +170,7 @@ func (c *Client) Status(ctx context.Context) (*Status, error) {
 	latency := time.Since(start)
 	latencySeconds := latency.Seconds()
 
-	// Metrics kaydı
+	// Metrics kaydÃ„Â±
 	if c.metrics != nil {
 		c.metrics.RecordRPCLatency(latencySeconds)
 		c.metrics.SetBlockHeight(float64(blockHeight))
@@ -196,40 +196,44 @@ func (c *Client) Status(ctx context.Context) (*Status, error) {
 	return status, nil
 }
 
-// Close istemci kaynaklarını serbest bırakır
+// Close istemci kaynaklarÃ„Â±nÃ„Â± serbest bÃ„Â±rakÃ„Â±r
 func (c *Client) Close() error {
-	c.logger.Info("Blockchain client kapatılıyor")
+	c.logger.Info("Blockchain client kapatÃ„Â±lÃ„Â±yor")
 	return c.rpc.Close()
 }
 
-// Balance hesap bakiyesini döndürür (Chain interface implementasyonu)
+// Balance hesap bakiyesini dÃƒÂ¶ndÃƒÂ¼rÃƒÂ¼r (Chain interface implementasyonu)
 func (c *Client) Balance(ctx context.Context, address string) (*Balance, error) {
-	c.logger.Info(fmt.Sprintf("Bakiye sorgulanıyor: %s", address))
+	c.logger.Info(fmt.Sprintf("Bakiye sorgulanÃ„Â±yor: %s", address))
 
 	// TODO: Sprint 25'te implement edilecek
-	return nil, fmt.Errorf("henüz implement edilmedi")
+	return nil, fmt.Errorf("henÃƒÂ¼z implement edilmedi")
 }
 
-// Account hesap bilgilerini döndürür (Chain interface implementasyonu)
+// Account hesap bilgilerini dÃƒÂ¶ndÃƒÂ¼rÃƒÂ¼r (Chain interface implementasyonu)
 func (c *Client) Account(ctx context.Context, address string) (*Account, error) {
-	c.logger.Info(fmt.Sprintf("Hesap bilgileri sorgulanıyor: %s", address))
+	c.logger.Info(fmt.Sprintf("Hesap bilgileri sorgulanÃ„Â±yor: %s", address))
 
 	// TODO: Sprint 25'te implement edilecek
-	return nil, fmt.Errorf("henüz implement edilmedi")
+	return nil, fmt.Errorf("henÃƒÂ¼z implement edilmedi")
 }
 
-// Program program bilgilerini döndürür (Chain interface implementasyonu)
+// Program program bilgilerini dÃƒÂ¶ndÃƒÂ¼rÃƒÂ¼r (Chain interface implementasyonu)
 func (c *Client) Program(ctx context.Context, id string) (*Program, error) {
-	c.logger.Info(fmt.Sprintf("Program bilgileri sorgulanıyor: %s", id))
+	c.logger.Info(fmt.Sprintf("Program bilgileri sorgulanÃ„Â±yor: %s", id))
 
 	// TODO: Sprint 25'te implement edilecek
-	return nil, fmt.Errorf("henüz implement edilmedi")
+	return nil, fmt.Errorf("henÃƒÂ¼z implement edilmedi")
 }
 
-// getRPCURLFromEnv environment variable'dan RPC URL alır
-// Control Plane entegrasyonu (Sprint 24.4) ile değiştirilecek
+// getRPCURLFromEnv environment variable'dan RPC URL alÃ„Â±r
+// Control Plane entegrasyonu (Sprint 24.4) ile deÃ„Å¸iÃ…Å¸tirilecek
 func getRPCURLFromEnv() string {
-	// Şimdilik varsayılan devnet URL
-	// İleride config veya environment variable'dan alınacak
+	// Ã…Âimdilik varsayÃ„Â±lan devnet URL
+	// Ã„Â°leride config veya environment variable'dan alÃ„Â±nacak
 	return "https://api.devnet.solana.com"
+}
+
+func (c *Client) SendTransaction(ctx context.Context, encodedTx string) (string, error) {
+	return c.rpc.SendTransaction(ctx, encodedTx)
 }

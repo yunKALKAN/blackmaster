@@ -1,0 +1,36 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: {{ include "gateway.name" . }}-sni-router
+spec:
+  hosts:
+    - "*.{{ .Values.global.domain }}"
+  gateways:
+    - {{ .Values.gateway.name }}
+  tls:
+    - match:
+        - port: 443
+          sniHosts:
+          {{- range .Values.blackmaster.routing.sniHosts }}
+            - {{ . | quote }}
+          {{- end }}
+      route:
+        - destination:
+            host: {{ .Values.blackmaster.serviceHost }}
+            subset: {{ .Values.blackmaster.subset }}
+          weight: 100
+      retries:
+        attempts: {{ .Values.blackmaster.routing.retryAttempts }}
+        perTryTimeout: {{ .Values.blackmaster.routing.perTryTimeout }}
+    - match:
+        - port: 443
+          sniHosts:
+          {{- range .Values.msp001.routing.sniHosts }}
+            - {{ . | quote }}
+          {{- end }}
+      route:
+        - destination:
+            host: {{ .Values.msp001.serviceHost }}
+            subset: {{ .Values.msp001.subset }}
+          weight: 100
+      timeout: {{ .Values.msp001.routing.timeout }}

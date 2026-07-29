@@ -1,0 +1,35 @@
+# Override: helm install -f ../values.yaml
+# Alt chart yerel varsayılanlar (global values ile ezilir)
+
+name: blackmaster-service
+replicaCount: 2
+image:
+  repository: mios/blackmaster-runtime
+  tag: "1.1.0"
+  pullPolicy: IfNotPresent
+service:
+  port: 8080
+  targetPort: 8080
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+probes:
+  liveness:
+    path: /healthz
+    port: 8080
+    initialDelaySeconds: 15
+    periodSeconds: 20
+  readiness:
+    path: /readyz
+    port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 10
+env: []
+existingSecret: ""
+labels:
+  app: blackmaster
+  component: runtime

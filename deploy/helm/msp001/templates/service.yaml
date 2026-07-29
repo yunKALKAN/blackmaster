@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "msp001.name" . }}
+  labels:
+    {{- include "msp001.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: {{ include "msp001.name" . }}
+  ports:
+    - name: https
+      port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+      protocol: TCP

@@ -1,0 +1,99 @@
+# MIOS deploy/helm — ortak values (COMMIT-0023 / YET-0027)
+# Ortam: dev | staging | prod  →  -f values-dev.yaml vb. ile override
+
+global:
+  domain: mucize.io
+  environment: dev
+  imagePullSecrets: []
+  labels:
+    platform: blackmaster
+    managed-by: helm
+
+# --- Gateway (Istio SNI) ---
+gateway:
+  name: blackmaster-sni-gateway
+  enabled: true
+  selector:
+    istio: ingressgateway
+
+# --- BLACKMASTER Core Service ---
+blackmaster:
+  enabled: true
+  name: blackmaster-service
+  replicaCount: 2
+  image:
+    repository: mios/blackmaster-runtime
+    tag: "1.1.0"
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+    targetPort: 8080
+  routing:
+    sniHosts:
+      - blackmaster.mucize.io
+      - api.mucize.io
+    retryAttempts: 3
+    perTryTimeout: 5s
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  probes:
+    liveness:
+      path: /healthz
+      port: 8080
+      initialDelaySeconds: 15
+      periodSeconds: 20
+    readiness:
+      path: /readyz
+      port: 8080
+      initialDelaySeconds: 5
+      periodSeconds: 10
+  env:
+    - name: BLACKMASTER_ENV
+      value: "dev"
+  # Secret'lar cluster'da ayrı oluşturulur; burada yalnızca referans
+  existingSecret: ""
+
+# --- MSP-001 Gatekeeper ---
+msp001:
+  enabled: true
+  name: msp001-gatekeeper
+  replicaCount: 2
+  image:
+    repository: mios/msp001-gatekeeper
+    tag: "v1.1"
+    pullPolicy: IfNotPresent
+  service:
+    port: 8443
+    targetPort: 8443
+  routing:
+    sniHosts:
+      - msp001.mucize.io
+      - gatekeeper.mucize.io
+    timeout: 15s
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  probes:
+    liveness:
+      path: /healthz
+      port: 8443
+      initialDelaySeconds: 20
+      periodSeconds: 20
+    readiness:
+      path: /readyz
+      port: 8443
+      initialDelaySeconds: 10
+      periodSeconds: 10
+  env:
+    - name: MSP001_MODE
+      value: "gatekeeper"
+  existingSecret: "msp001-tls"

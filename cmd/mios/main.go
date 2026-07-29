@@ -4,16 +4,17 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/mucize/mios/internal/app"
 	"github.com/mucize/mios/internal/blockchain"
 	"github.com/mucize/mios/internal/cli/chain"
 	"github.com/mucize/mios/internal/cli/payment"
 	"github.com/mucize/mios/internal/cli/receipt"
 	"github.com/mucize/mios/internal/cli/treasury"
 	"github.com/mucize/mios/internal/cli/wallet"
-	treasurydomain "github.com/mucize/mios/internal/treasury"
 	paymentdomain "github.com/mucize/mios/internal/payment"
 	proposaldomain "github.com/mucize/mios/internal/proposal"
 	receiptdomain "github.com/mucize/mios/internal/receipt"
+	treasurydomain "github.com/mucize/mios/internal/treasury"
 )
 
 const Version = "0.7.0"
@@ -27,21 +28,22 @@ func banner() {
 }
 
 func main() {
+	_ = app.New()
 	banner()
 
-	// CLI argümanlarını kontrol et
+	// CLI argÃƒÂ¼manlarÃ„Â±nÃ„Â± kontrol et
 	if len(os.Args) < 2 {
-		fmt.Println("Kullanım: mios <komut>")
+		fmt.Println("KullanÃ„Â±m: mios <komut>")
 		fmt.Println("Komutlar:")
-		fmt.Println("  wallet list - Cüzdanları listele")
-		fmt.Println("  chain status - Blockchain durumunu göster")
-		fmt.Println("  treasury status - Treasury durumunu göster")
-		fmt.Println("  payment build - Payment planı oluştur")
-		fmt.Println("  payment propose - Payment proposal oluştur")
+		fmt.Println("  wallet list - CÃƒÂ¼zdanlarÃ„Â± listele")
+		fmt.Println("  chain status - Blockchain durumunu gÃƒÂ¶ster")
+		fmt.Println("  treasury status - Treasury durumunu gÃƒÂ¶ster")
+		fmt.Println("  payment build - Payment planÃ„Â± oluÃ…Å¸tur")
+		fmt.Println("  payment propose - Payment proposal oluÃ…Å¸tur")
 		fmt.Println("  payment execute --broadcast - Payment execute (broadcast)")
 		fmt.Println("  payment execute - Payment execute (dry-run)")
-		fmt.Println("  payment verify <signature> - Payment doğrula")
-		fmt.Println("  payment receipt - Payment receipt oluştur")
+		fmt.Println("  payment verify <signature> - Payment doÃ„Å¸rula")
+		fmt.Println("  payment receipt - Payment receipt oluÃ…Å¸tur")
 		os.Exit(1)
 	}
 
@@ -50,9 +52,9 @@ func main() {
 	switch command {
 	case "wallet":
 		if len(os.Args) < 3 {
-			fmt.Println("Kullanım: mios wallet <sub-komut>")
+			fmt.Println("KullanÃ„Â±m: mios wallet <sub-komut>")
 			fmt.Println("Sub-komutlar:")
-			fmt.Println("  list - Cüzdanları listele")
+			fmt.Println("  list - CÃƒÂ¼zdanlarÃ„Â± listele")
 			os.Exit(1)
 		}
 
@@ -70,27 +72,27 @@ func main() {
 
 	case "chain":
 		if len(os.Args) < 3 {
-			fmt.Println("Kullanım: mios chain <sub-komut>")
+			fmt.Println("KullanÃ„Â±m: mios chain <sub-komut>")
 			fmt.Println("Sub-komutlar:")
-			fmt.Println("  status - Blockchain durumunu göster")
+			fmt.Println("  status - Blockchain durumunu gÃƒÂ¶ster")
 			os.Exit(1)
 		}
 
 		subCommand := os.Args[2]
 		if subCommand == "status" {
-			// Blockchain client oluştur
+			// Blockchain client oluÃ…Å¸tur
 			cfg := &blockchain.Config{
 				RPCURL:  "https://api.devnet.solana.com",
 				Network: "devnet",
 				Timeout: 30,
 			}
 
-			// Metrics şu an için nil
+			// Metrics Ã…Å¸u an iÃƒÂ§in nil
 			var blockchainMetrics *blockchain.BlockchainMetrics
 
 			client, err := blockchain.NewClient(cfg, blockchainMetrics)
 			if err != nil {
-				fmt.Println("Blockchain client oluşturma hatası:", err)
+				fmt.Println("Blockchain client oluÃ…Å¸turma hatasÃ„Â±:", err)
 				os.Exit(1)
 			}
 			defer client.Close()
@@ -107,15 +109,15 @@ func main() {
 
 	case "treasury":
 		if len(os.Args) < 3 {
-			fmt.Println("Kullanım: mios treasury <sub-komut>")
+			fmt.Println("KullanÃ„Â±m: mios treasury <sub-komut>")
 			fmt.Println("Sub-komutlar:")
-			fmt.Println("  status - Treasury durumunu göster")
+			fmt.Println("  status - Treasury durumunu gÃƒÂ¶ster")
 			os.Exit(1)
 		}
 
 		subCommand := os.Args[2]
 		if subCommand == "status" {
-			// Treasury servisi oluştur
+			// Treasury servisi oluÃ…Å¸tur
 			treasuryService := treasurydomain.NewService()
 
 			cmd := treasury.NewStatusCommand(treasuryService)
@@ -130,20 +132,20 @@ func main() {
 
 	case "payment":
 		if len(os.Args) < 3 {
-			fmt.Println("Kullanım: mios payment <sub-komut>")
+			fmt.Println("KullanÃ„Â±m: mios payment <sub-komut>")
 			fmt.Println("Sub-komutlar:")
-			fmt.Println("  build - Payment planı oluştur")
-			fmt.Println("  propose - Payment proposal oluştur")
+			fmt.Println("  build - Payment planÃ„Â± oluÃ…Å¸tur")
+			fmt.Println("  propose - Payment proposal oluÃ…Å¸tur")
 			fmt.Println("  execute --broadcast - Payment execute (broadcast)")
 			fmt.Println("  execute - Payment execute (dry-run)")
-			fmt.Println("  verify <signature> - Payment doğrula")
-			fmt.Println("  receipt - Payment receipt oluştur")
+			fmt.Println("  verify <signature> - Payment doÃ„Å¸rula")
+			fmt.Println("  receipt - Payment receipt oluÃ…Å¸tur")
 			os.Exit(1)
 		}
 
 		subCommand := os.Args[2]
 		if subCommand == "build" {
-			// Payment builder oluştur
+			// Payment builder oluÃ…Å¸tur
 			paymentBuilder := paymentdomain.NewBuilder()
 
 			cmd := payment.NewBuildCommand(paymentBuilder)
@@ -152,11 +154,11 @@ func main() {
 				os.Exit(1)
 			}
 		} else if subCommand == "propose" {
-			// Payment builder oluştur
+			// Payment builder oluÃ…Å¸tur
 			paymentBuilder := paymentdomain.NewBuilder()
-			// Proposal builder oluştur
+			// Proposal builder oluÃ…Å¸tur
 			proposalBuilder := proposaldomain.NewProposalBuilder()
-			// Validator oluştur
+			// Validator oluÃ…Å¸tur
 			validator := proposaldomain.NewValidator()
 
 			cmd := payment.NewProposeCommand(paymentBuilder, proposalBuilder, validator)
@@ -165,17 +167,17 @@ func main() {
 				os.Exit(1)
 			}
 		} else if subCommand == "execute" {
-			// --broadcast flag kontrolü
+			// --broadcast flag kontrolÃƒÂ¼
 			broadcast := false
 			if len(os.Args) >= 4 && os.Args[3] == "--broadcast" {
 				broadcast = true
 			}
-			
-			// Payment builder oluştur
+
+			// Payment builder oluÃ…Å¸tur
 			paymentBuilder := paymentdomain.NewBuilder()
-			// Proposal builder oluştur
+			// Proposal builder oluÃ…Å¸tur
 			proposalBuilder := proposaldomain.NewProposalBuilder()
-			// Execute service oluştur
+			// Execute service oluÃ…Å¸tur
 			executeService := paymentdomain.NewExecuteService()
 
 			cmd := payment.NewExecuteCommand(paymentBuilder, proposalBuilder, executeService)
@@ -184,13 +186,13 @@ func main() {
 				os.Exit(1)
 			}
 		} else if subCommand == "receipt" {
-			// Payment builder oluştur
+			// Payment builder oluÃ…Å¸tur
 			paymentBuilder := paymentdomain.NewBuilder()
-			// Proposal builder oluştur
+			// Proposal builder oluÃ…Å¸tur
 			proposalBuilder := proposaldomain.NewProposalBuilder()
-			// Execute service oluştur
+			// Execute service oluÃ…Å¸tur
 			executeService := paymentdomain.NewExecuteService()
-			// Receipt builder oluştur
+			// Receipt builder oluÃ…Å¸tur
 			receiptBuilder := receiptdomain.NewReceiptBuilder()
 
 			cmd := receipt.NewReceiptCommand(paymentBuilder, proposalBuilder, executeService, receiptBuilder)
@@ -200,21 +202,21 @@ func main() {
 			}
 		} else if subCommand == "verify" {
 			if len(os.Args) < 4 {
-				fmt.Println("Kullanım: mios payment verify <signature>")
+				fmt.Println("KullanÃ„Â±m: mios payment verify <signature>")
 				os.Exit(1)
 			}
-			
+
 			signature := os.Args[3]
-			
-			// Verify servisi oluştur
+
+			// Verify servisi oluÃ…Å¸tur
 			verifyService := paymentdomain.NewVerifyService()
-			
+
 			result, err := verifyService.Verify(signature)
 			if err != nil {
 				fmt.Println("Hata:", err)
 				os.Exit(1)
 			}
-			
+
 			fmt.Println("Payment Verify")
 			fmt.Println()
 			fmt.Printf("Signature     : %s\n", signature)
@@ -223,9 +225,9 @@ func main() {
 			fmt.Printf("Audit Match   : %t\n", result.AuditMatch)
 			fmt.Println()
 			if result.Status == "PASS" {
-				fmt.Println("✓ Verification PASSED")
+				fmt.Println("Ã¢Å“â€œ Verification PASSED")
 			} else {
-				fmt.Println("✗ Verification FAILED")
+				fmt.Println("Ã¢Å“â€” Verification FAILED")
 			}
 		} else {
 			fmt.Println("Bilinmeyen sub-komut:", subCommand)

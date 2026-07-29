@@ -1,4 +1,4 @@
-package kernel
+﻿package kernel
 
 import (
 "fmt"
@@ -37,7 +37,10 @@ k.log = logger.Get()
 k.log.Info("Kernel starting")
 
 k.runtime = runtime.New()
-k.runtime.Start()
+
+if err := k.runtime.Start(); err != nil {
+return err
+}
 
 k.eventbus = eventbus.New()
 k.scheduler = scheduler.New()
@@ -45,6 +48,11 @@ k.agents = agent.New()
 k.commands = commandbus.New()
 k.services = service.New()
 
+// Register real lifecycle modules.
+k.registry.Register(NewLoggerModule())
+k.registry.Register(NewEventBusModule())
+
+// Temporary registrations until real modules are implemented.
 k.runtime.Register("Kernel")
 k.runtime.Register("Runtime")
 k.runtime.Register("Logger")
@@ -54,6 +62,10 @@ k.runtime.Register("Scheduler")
 k.runtime.Register("AgentRegistry")
 k.runtime.Register("CommandBus")
 k.runtime.Register("ServiceRegistry")
+
+if err := k.registry.StartAll(); err != nil {
+return err
+}
 
 k.eventbus.Subscribe("system.boot", func(e eventbus.Event) {
 k.log.Info("Event : " + e.Name)

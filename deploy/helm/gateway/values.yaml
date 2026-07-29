@@ -1,0 +1,28 @@
+# SNI gateway + VS — COMMIT-0022 routing politikasının Helm yüzeyi
+
+gateway:
+  name: blackmaster-sni-gateway
+  selector:
+    istio: ingressgateway
+
+global:
+  domain: mucize.io
+
+blackmaster:
+  serviceHost: blackmaster-service
+  subset: stable
+  routing:
+    sniHosts:
+      - blackmaster.mucize.io
+      - api.mucize.io
+    retryAttempts: 3
+    perTryTimeout: 5s
+
+msp001:
+  serviceHost: msp001-gatekeeper
+  subset: v1
+  routing:
+    sniHosts:
+      - msp001.mucize.io
+      - gatekeeper.mucize.io
+    timeout: 15s

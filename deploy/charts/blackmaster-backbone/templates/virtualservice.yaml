@@ -1,0 +1,35 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: {{ include "blackmaster-backbone.name" . }}-sni-router
+spec:
+  hosts:
+  - "*.{{ .Values.global.domain }}"
+  gateways:
+  - {{ .Values.gateway.name }}
+  tls:
+  - match:
+    - port: 443
+      sniHosts:
+      {{- range .Values.blackmaster.routing.sniHosts }}
+      - {{ . | quote }}
+      {{- end }}
+    route:
+    - destination:
+        host: blackmaster-service
+        subset: stable
+      weight: 100
+    retries:
+      attempts: {{ .Values.blackmaster.routing.retryAttempts }}
+      perTryTimeout: {{ .Values.blackmaster.routing.perTryTimeout }}
+  - match:
+    - port: 443
+      sniHosts:
+      {{- range .Values.msp001.routing.sniHosts }}
+      - {{ . | quote }}
+      {{- end }}
+    route:
+    - destination:
+        host: msp001-gatekeeper
+        subset: v1
+    timeout: {{ .Values.msp001.routing.timeout }}

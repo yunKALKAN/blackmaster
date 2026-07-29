@@ -20,9 +20,9 @@ type ExecuteService struct {
 func NewExecuteService() *ExecuteService {
 	walletRuntime := executor.NewWalletRuntime()
 	walletRuntime.Load()
-	
+
 	blockchainAdapter := executor.NewBlockchainAdapter("devnet", "solana", "https://api.devnet.solana.com")
-	
+
 	return &ExecuteService{
 		proposalValidator: proposal.NewValidator(),
 		executor:          executor.NewExecutor(),
@@ -41,7 +41,7 @@ func (s *ExecuteService) Execute(prop *proposal.Proposal, broadcast bool) (*exec
 
 	var execution *executor.Execution
 	var err error
-	
+
 	if broadcast {
 		// Native blockchain yürütmesi
 		execution, err = s.executor.Execute(prop, s.walletRuntime, s.blockchainAdapter, broadcast)
@@ -56,7 +56,7 @@ func (s *ExecuteService) Execute(prop *proposal.Proposal, broadcast bool) (*exec
 			Transactions: prop.PaymentCount,
 			DryRun:       true,
 		}
-		
+
 		execution, err = s.executor.ExecuteFromRequest(request)
 		if err != nil {
 			return nil, fmt.Errorf("execution hatası: %w", err)

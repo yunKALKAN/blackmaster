@@ -2,6 +2,7 @@ package api
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/mucize/mios/internal/config"
@@ -89,6 +90,19 @@ func (s *APIService) ExecuteTransaction(req PaymentRequest) (*TransactionRespons
 		return nil, err
 	}
 
+	requestID := strings.TrimSpace(req.RequestID)
+	if requestID == "" {
+		requestID = generateRequestID()
+	} else {
+		var existing UserRequest
+		if err := s.store.Get(requestID, &existing); err == nil {
+			if existing.Destination != req.Destination || existing.Amount != req.Amount {
+				return nil, fmt.Errorf("idempotency conflict: request %s exists with different destination or amount", requestID)
+			}
+			return s.responseFromUserRequest(&existing), nil
+		}
+	}
+
 	wallet := executor.NewWalletRuntime()
 	_ = wallet.Load()
 
@@ -121,7 +135,7 @@ func (s *APIService) ExecuteTransaction(req PaymentRequest) (*TransactionRespons
 
 	now := time.Now()
 	ur := UserRequest{
-		ID:           generateRequestID(),
+		ID:           requestID,
 		Destination:  req.Destination,
 		Amount:       req.Amount,
 		Network:      config.GetNetwork(),
@@ -151,6 +165,10 @@ func (s *APIService) ExecuteTransaction(req PaymentRequest) (*TransactionRespons
 		return nil, fmt.Errorf("save request: %w", err)
 	}
 
+	return s.responseFromUserRequest(&ur), nil
+}
+
+func (s *APIService) responseFromUserRequest(ur *UserRequest) *TransactionResponse {
 	return &TransactionResponse{
 		RequestID:    ur.ID,
 		Signature:    ur.Signature,
@@ -162,13 +180,13 @@ func (s *APIService) ExecuteTransaction(req PaymentRequest) (*TransactionRespons
 		Network:      ur.Network,
 		Destination:  ur.Destination,
 		Amount:       fmt.Sprintf("%.9f SOL", ur.Amount),
-		Fee:          fmt.Sprintf("%.9f SOL", report.Fee),
+		Fee:          fmt.Sprintf("%.9f SOL", ur.Fee),
 		Status:       ur.Status,
 		CFELID:       ur.CFELID,
 		ReceiptID:    ur.ReceiptID,
 		AuditID:      ur.AuditID,
 		ExplorerURL:  ur.ExplorerURL,
-	}, nil
+	}
 }
 
 func generateRequestID() string {

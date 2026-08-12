@@ -135,6 +135,11 @@ func (h *Handler) ExecuteTransaction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Accept idempotency key from header or body.
+	if req.RequestID == "" {
+		req.RequestID = strings.TrimSpace(r.Header.Get("X-Request-ID"))
+	}
+
 	resp, err := h.svc.ExecuteTransaction(req)
 	if err != nil {
 		h.errorJSON(w, http.StatusBadRequest, err.Error())

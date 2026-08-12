@@ -28,8 +28,9 @@ type UserRequest struct {
 	CompletedAt  time.Time `json:"completed_at,omitempty"`
 }
 
-// PaymentRequest is the body for POST /payments.
+// PaymentRequest is the body for POST /payments and POST /transactions.
 type PaymentRequest struct {
+	RequestID   string  `json:"request_id,omitempty"`
 	Destination string  `json:"destination"`
 	Amount      float64 `json:"amount"`
 }

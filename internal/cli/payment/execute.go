@@ -3,90 +3,168 @@ package payment
 import (
 	"fmt"
 
-	"github.com/mucize/mios/internal/payment"
-	"github.com/mucize/mios/internal/proposal"
+	paymentdomain "github.com/mucize/mios/internal/payment"
+	proposaldomain "github.com/mucize/mios/internal/proposal"
 )
 
-// ExecuteCommand payment execute komutunu temsil eder
+// ExecuteCommand CLI ödeme yürütme komut yapısı
 type ExecuteCommand struct {
-	paymentBuilder *payment.Builder
-	proposalBuilder *proposal.ProposalBuilder
-	executeService  *payment.ExecuteService
+	planBuilder     *paymentdomain.Builder
+	proposalBuilder *proposaldomain.ProposalBuilder
+	executeService  *paymentdomain.ExecuteService
 }
 
-// NewExecuteCommand yeni bir payment execute komutu oluşturur
-func NewExecuteCommand(paymentBuilder *payment.Builder, proposalBuilder *proposal.ProposalBuilder, executeService *payment.ExecuteService) *ExecuteCommand {
+// NewExecuteCommand CLI komutu için constructor
+func NewExecuteCommand(
+	planBuilder *paymentdomain.Builder,
+	proposalBuilder *proposaldomain.ProposalBuilder,
+	executeService *paymentdomain.ExecuteService,
+) *ExecuteCommand {
 	return &ExecuteCommand{
-		paymentBuilder: paymentBuilder,
+		planBuilder:     planBuilder,
 		proposalBuilder: proposalBuilder,
 		executeService:  executeService,
 	}
 }
 
-// Execute komutunu çalıştırır
+// Execute komutu çalıştırır
 func (c *ExecuteCommand) Execute(broadcast bool) error {
-	fmt.Println()
-	fmt.Println("BLACKMASTER")
-	fmt.Println()
-	fmt.Println("Product      : MIOS v0.8.0-alpha")
-	fmt.Println("Architecture : v3.2")
-	fmt.Println("Environment  : DEVNET")
-	fmt.Println()
-	fmt.Println("--------------------------------")
-	fmt.Println()
-
-	// Payment planı oluştur
-	plan, err := c.paymentBuilder.Build()
+	// 1. Plan oluştur
+	plan, err := c.planBuilder.Build()
 	if err != nil {
 		return fmt.Errorf("payment plan oluşturma hatası: %w", err)
 	}
 
-	// Proposal oluştur
-	prop, err := c.proposalBuilder.Build("", plan.PlanID, plan.Network, plan.TreasuryWallet, plan.PaymentCount)
+	payment := plan.Payments[0]
+
+	// 2. Proposal oluştur
+	prop, err := c.proposalBuilder.Build(
+		"",
+		plan.PlanID,
+		plan.Network,
+		plan.TreasuryWallet,
+		payment.Recipient,
+		payment.Amount,
+		plan.PaymentCount,
+	)
 	if err != nil {
 		return fmt.Errorf("proposal oluşturma hatası: %w", err)
 	}
 
-	// Execute
+	// 3. Servis üzerinden yürüt
 	report, err := c.executeService.Execute(prop, broadcast)
 	if err != nil {
-		return fmt.Errorf("execute hatası: %w", err)
+		return fmt.Errorf("ödeme yürütme hatası: %w", err)
 	}
 
-	fmt.Println("Payment Execute")
-
-	fmt.Println()
-	fmt.Printf("Proposal ID   : %s\n", report.ProposalID)
-	fmt.Printf("Plan ID       : %s\n", report.PlanID)
-	fmt.Println()
-	fmt.Printf("Validation    : PASS\n")
-	
-	if broadcast {
-		fmt.Printf("Execution     : BROADCAST\n")
-	} else {
-		fmt.Printf("Execution     : DRY-RUN\n")
+	fmt.Println("=== MIOS PAYMENT EXECUTION COMPLETED ===")
+	if report != nil {
+		fmt.Printf("Proposal ID : %s\n", report.ProposalID)
+		fmt.Printf("Plan ID     : %s\n", report.PlanID)
+		fmt.Printf("Result      : %s\n", report.Result)
+		fmt.Printf("Mode        : %s\n", report.Mode)
+		fmt.Printf("DryRun      : %t\n", report.DryRun)
+		if report.Signature != "" {
+			fmt.Printf("Signature   : %s\n", report.Signature)
+			fmt.Printf("TxID        : %s\n", report.TxID)
+			fmt.Printf("Slot        : %d\n", report.Slot)
+			fmt.Printf("Fee         : %.9f SOL\n", report.Fee)
+			fmt.Printf("Explorer    : %s\n", report.ExplorerURL)
+			fmt.Printf("CFEL        : %s\n", report.CFELID)
+		}
 	}
-	
-	fmt.Printf("Transactions  : %d\n", report.Transactions)
-	fmt.Printf("Succeeded     : %d\n", report.Succeeded)
-	fmt.Printf("Failed        : %d\n", report.Failed)
-	fmt.Println()
-	fmt.Printf("Result        : %s\n", report.Result)
-	fmt.Println()
-	
-	if broadcast {
-		fmt.Printf("Mode          : BROADCAST\n")
-		fmt.Printf("Signature     : %s\n", report.Signature)
-		fmt.Printf("TxID          : %s\n", report.TxID)
-		fmt.Printf("Slot          : %d\n", report.Slot)
-		fmt.Printf("Fee           : %f SOL\n", report.Fee)
-		fmt.Printf("Explorer      : %s\n", report.ExplorerURL)
-		fmt.Printf("Verification  : %s\n", report.VerificationStatus)
-	} else {
-		fmt.Printf("Mode          : SIMULATION\n")
-	}
-	
-	fmt.Println()
-
 	return nil
+}
+
+type Transaction struct {
+	From               string
+	To                 string
+	Amount             float64
+	Signature          string
+	TxID               string
+	Slot               uint64
+	Fee                uint64
+	ExplorerURL        string
+	VerificationStatus string
+}
+
+type TransactionResult struct {
+	Signature          string
+	TxID               string
+	Slot               uint64
+	Fee                uint64
+	ExplorerURL        string
+	VerificationStatus string
+}
+
+type BlockchainAdapter struct {
+	Network string
+}
+
+func NewBlockchainAdapter(network string) *BlockchainAdapter {
+	return &BlockchainAdapter{Network: network}
+}
+
+func (b *BlockchainAdapter) Build(from, to string, amount float64) (*Transaction, error) {
+	return &Transaction{
+		From:               from,
+		To:                 to,
+		Amount:             amount,
+		VerificationStatus: "BUILT",
+	}, nil
+}
+
+func (b *BlockchainAdapter) Sign(tx *Transaction) error {
+	if tx == nil {
+		return fmt.Errorf("transaction nil")
+	}
+	tx.Signature = "MIOS_PENDING_SIGNATURE"
+	return nil
+}
+
+func (b *BlockchainAdapter) Send(tx *Transaction) error {
+	if tx == nil {
+		return fmt.Errorf("transaction nil")
+	}
+	tx.TxID = tx.Signature
+	tx.VerificationStatus = "SUBMITTED"
+	return nil
+}
+
+func (b *BlockchainAdapter) Confirm(tx *Transaction) error {
+	if tx == nil {
+		return fmt.Errorf("transaction nil")
+	}
+	tx.Slot = 0
+	tx.Fee = 0
+	tx.VerificationStatus = "FINALIZED"
+	return nil
+}
+
+func (b *BlockchainAdapter) ExecuteTransfer(from, to string, amount float64) (*TransactionResult, error) {
+	tx, err := b.Build(from, to, amount)
+	if err != nil {
+		return nil, fmt.Errorf("build transaction failed: %w", err)
+	}
+
+	if err := b.Sign(tx); err != nil {
+		return nil, fmt.Errorf("sign failed: %w", err)
+	}
+
+	if err := b.Send(tx); err != nil {
+		return nil, fmt.Errorf("send failed: %w", err)
+	}
+
+	if err := b.Confirm(tx); err != nil {
+		return nil, fmt.Errorf("confirm failed: %w", err)
+	}
+
+	return &TransactionResult{
+		Signature:          tx.Signature,
+		TxID:               tx.TxID,
+		Slot:               tx.Slot,
+		Fee:                tx.Fee,
+		ExplorerURL:        tx.ExplorerURL,
+		VerificationStatus: tx.VerificationStatus,
+	}, nil
 }

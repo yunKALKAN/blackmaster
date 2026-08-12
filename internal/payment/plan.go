@@ -2,7 +2,11 @@ package payment
 
 import (
 	"fmt"
+	"os"
+	"strconv"
 	"time"
+
+	"github.com/mucize/mios/internal/executor"
 )
 
 // PaymentPlanGenerator Payment plan oluşturucu
@@ -22,61 +26,45 @@ func (g *PaymentPlanGenerator) GeneratePlan() *PaymentPlan {
 	planID := fmt.Sprintf("PLAN-%06d", g.nextPlanID)
 	g.nextPlanID++
 
-	// MVP için örnek ödemeler
-	payments := g.generateSamplePayments()
+	wallet := executor.NewWalletRuntime()
 
-	totalAmount := 0.0
-	for _, payment := range payments {
-		totalAmount += payment.Amount
-	}
+	payment := g.generatePayment()
 
 	return &PaymentPlan{
-		PlanID:        planID,
-		CreatedAt:     time.Now(),
-		Network:       "Solana",
-		TreasuryWallet: "HazineMerkezWalletAddress",
-		PaymentCount:  len(payments),
-		TotalAmount:   totalAmount,
-		Validation:    "PASS",
-		Mode:          "PLAN",
-		Payments:      payments,
+		PlanID:         planID,
+		CreatedAt:      time.Now(),
+		Network:        "Solana",
+		TreasuryWallet: wallet.PublicKey,
+		PaymentCount:   1,
+		TotalAmount:    payment.Amount,
+		Validation:     "PASS",
+		Mode:           "PLAN",
+		Payments:       []*Payment{payment},
 	}
 }
 
-// generateSamplePayments MVP için örnek ödemeler oluşturur
-func (g *PaymentPlanGenerator) generateSamplePayments() []*Payment {
-	payments := make([]*Payment, 0)
+// generatePayment gerçek execution için payment oluşturur.
+// SOLANA_DESTINATION ve SOLANA_AMOUNT ortam değişkenlerini kullanır.
+func (g *PaymentPlanGenerator) generatePayment() *Payment {
+	recipient := os.Getenv("SOLANA_DESTINATION")
+	if recipient == "" {
+		recipient = "SET_SOLANA_DESTINATION"
+	}
 
-	// Örnek ödemeler
-	payments = append(payments, &Payment{
+	amount := 0.001
+	if raw := os.Getenv("SOLANA_AMOUNT"); raw != "" {
+		if parsed, err := strconv.ParseFloat(raw, 64); err == nil && parsed > 0 {
+			amount = parsed
+		}
+	}
+
+	return &Payment{
 		ID:          "PAY-001",
-		Recipient:   "Wallet-001",
-		Amount:      1000.0,
+		Recipient:   recipient,
+		Amount:      amount,
 		Asset:       "SOL",
-		Description: "Operasyonel ödeme",
+		Description: "MIOS withdrawal",
 		Status:      "PENDING",
 		CreatedAt:   time.Now(),
-	})
-
-	payments = append(payments, &Payment{
-		ID:          "PAY-002",
-		Recipient:   "Wallet-002",
-		Amount:      500.0,
-		Asset:       "SOL",
-		Description: "Personel ödemesi",
-		Status:      "PENDING",
-		CreatedAt:   time.Now(),
-	})
-
-	payments = append(payments, &Payment{
-		ID:          "PAY-003",
-		Recipient:   "Wallet-003",
-		Amount:      250.0,
-		Asset:       "SOL",
-		Description: "Hizmet bedeli",
-		Status:      "PENDING",
-		CreatedAt:   time.Now(),
-	})
-
-	return payments
+	}
 }

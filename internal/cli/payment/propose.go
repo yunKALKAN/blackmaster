@@ -9,17 +9,17 @@ import (
 
 // ProposeCommand payment propose komutunu temsil eder
 type ProposeCommand struct {
-	planBuilder    *payment.Builder
+	planBuilder     *payment.Builder
 	proposalBuilder *proposal.ProposalBuilder
-	validator      *proposal.Validator
+	validator       *proposal.Validator
 }
 
 // NewProposeCommand yeni bir payment propose komutu oluşturur
 func NewProposeCommand(planBuilder *payment.Builder, proposalBuilder *proposal.ProposalBuilder, validator *proposal.Validator) *ProposeCommand {
 	return &ProposeCommand{
-		planBuilder:    planBuilder,
+		planBuilder:     planBuilder,
 		proposalBuilder: proposalBuilder,
-		validator:      validator,
+		validator:       validator,
 	}
 }
 
@@ -41,8 +41,18 @@ func (c *ProposeCommand) Execute() error {
 		return fmt.Errorf("payment plan oluşturma hatası: %w", err)
 	}
 
+	payment := plan.Payments[0]
+
 	// Proposal oluştur
-	prop, err := c.proposalBuilder.Build("", plan.PlanID, plan.Network, plan.TreasuryWallet, plan.PaymentCount)
+	prop, err := c.proposalBuilder.Build(
+		"",
+		plan.PlanID,
+		plan.Network,
+		plan.TreasuryWallet,
+		payment.Recipient,
+		payment.Amount,
+		plan.PaymentCount,
+	)
 	if err != nil {
 		return fmt.Errorf("proposal oluşturma hatası: %w", err)
 	}
@@ -56,6 +66,9 @@ func (c *ProposeCommand) Execute() error {
 	fmt.Println()
 	fmt.Printf("Proposal ID    : %s\n", prop.ProposalID)
 	fmt.Printf("Source Plan    : %s\n", prop.SourcePlanID)
+	fmt.Printf("Treasury       : %s\n", prop.TreasuryWallet)
+	fmt.Printf("Destination    : %s\n", prop.Destination)
+	fmt.Printf("Amount         : %.9f SOL\n", prop.Amount)
 	fmt.Printf("Payments        : %d\n", prop.PaymentCount)
 	fmt.Printf("Validation      : %s\n", prop.Validation)
 	fmt.Printf("Ready           : %s\n", func() string {

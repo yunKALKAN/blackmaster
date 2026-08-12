@@ -5,51 +5,82 @@ import (
 
 	"github.com/mucize/mios/internal/executor"
 	"github.com/mucize/mios/internal/proposal"
+	"github.com/mucize/mios/src/squads"
 )
 
-// ExecuteService Payment execute servisi
 type ExecuteService struct {
 	proposalValidator *proposal.Validator
 	executor          *executor.Executor
 	reportGenerator   *executor.ReportGenerator
 	walletRuntime     *executor.WalletRuntime
-	blockchainAdapter *executor.BlockchainAdapter
+	cfelWriter        *squads.CFELWriter
 }
 
-// NewExecuteService yeni bir Execute servisi oluşturur
 func NewExecuteService() *ExecuteService {
 	walletRuntime := executor.NewWalletRuntime()
-	walletRuntime.Load()
-
-	blockchainAdapter := executor.NewBlockchainAdapter("devnet", "solana", "https://api.devnet.solana.com")
+	_ = walletRuntime.Load()
 
 	return &ExecuteService{
 		proposalValidator: proposal.NewValidator(),
 		executor:          executor.NewExecutor(),
 		reportGenerator:   executor.NewReportGenerator(),
 		walletRuntime:     walletRuntime,
-		blockchainAdapter: blockchainAdapter,
+		cfelWriter:        squads.NewCFELWriter(),
 	}
 }
 
-// Execute Proposal'ı yürütür (native blockchain)
-func (s *ExecuteService) Execute(prop *proposal.Proposal, broadcast bool) (*executor.ExecutionReport, error) {
-	// Proposal doğrula
+func (s *ExecuteService) Execute(
+	prop *proposal.Proposal,
+	broadcast bool,
+) (*executor.ExecutionReport, error) {
+
+	if prop == nil {
+		return nil, fmt.Errorf("proposal is nil")
+	}
+
 	if err := s.proposalValidator.Validate(prop); err != nil {
-		return nil, fmt.Errorf("proposal doğrulama hatası: %w", err)
+		return nil, fmt.Errorf("proposal validation failed: %w", err)
 	}
 
 	var execution *executor.Execution
-	var err error
 
 	if broadcast {
-		// Native blockchain yürütmesi
-		execution, err = s.executor.Execute(prop, s.walletRuntime, s.blockchainAdapter, broadcast)
+		adapter, err := executor.NewBlockchainAdapter(
+			"devnet",
+			"solana",
+			"https://api.devnet.solana.com",
+		)
 		if err != nil {
-			return nil, fmt.Errorf("native execution hatası: %w", err)
+			return nil, fmt.Errorf("blockchain adapter: %w", err)
+		}
+
+		execution, err = s.executor.Execute(
+			prop,
+			s.walletRuntime,
+			adapter,
+			true,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("execution failed: %w", err)
+		}
+
+		if execution == nil {
+			return nil, fmt.Errorf("execution result nil")
+		}
+
+		if execution.VerificationStatus == "FINALIZED" && execution.Signature != "" {
+			record, err := s.cfelWriter.Write(
+				prop.ProposalID,
+				execution.Signature,
+				execution.Slot,
+				execution.VerificationStatus,
+			)
+			if err != nil {
+				return nil, fmt.Errorf("cfel write failed: %w", err)
+			}
+			execution.CFELID = record.ID
 		}
 	} else {
-		// Dry-run (ExecuteFromRequest)
 		request := &executor.ExecuteRequest{
 			ProposalID:   prop.ProposalID,
 			PlanID:       prop.SourcePlanID,
@@ -57,13 +88,17 @@ func (s *ExecuteService) Execute(prop *proposal.Proposal, broadcast bool) (*exec
 			DryRun:       true,
 		}
 
+		var err error
 		execution, err = s.executor.ExecuteFromRequest(request)
 		if err != nil {
-			return nil, fmt.Errorf("execution hatası: %w", err)
+			return nil, fmt.Errorf("dry run failed: %w", err)
 		}
 	}
 
-	// Report oluştur
+	if execution == nil {
+		return nil, fmt.Errorf("execution result nil")
+	}
+
 	report := s.reportGenerator.GenerateReport(execution)
 
 	return report, nil

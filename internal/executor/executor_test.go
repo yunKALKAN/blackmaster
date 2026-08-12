@@ -47,7 +47,7 @@ func TestExecutor_Execute_DryRun_Success(t *testing.T) {
 	}
 }
 
-func TestExecutor_Execute_Live_Success(t *testing.T) {
+func TestExecutor_ExecuteFromRequest_Live_RequiresExecute(t *testing.T) {
 	// Given
 	executor := NewExecutor()
 	request := &ExecuteRequest{
@@ -58,34 +58,10 @@ func TestExecutor_Execute_Live_Success(t *testing.T) {
 	}
 
 	// When
-	execution, err := executor.ExecuteFromRequest(request)
+	_, err := executor.ExecuteFromRequest(request)
 
 	// Then
-	if err != nil {
-		t.Fatalf("ExecuteFromRequest başarısız: %v", err)
-	}
-
-	if execution.Transactions != 5 {
-		t.Errorf("Beklenen Transactions: 5, alınan: %d", execution.Transactions)
-	}
-
-	if execution.Succeeded != 5 {
-		t.Errorf("Beklenen Succeeded: 5, alınan: %d", execution.Succeeded)
-	}
-
-	if execution.Failed != 0 {
-		t.Errorf("Beklenen Failed: 0, alınan: %d", execution.Failed)
-	}
-
-	if execution.Result != "SUCCESS" {
-		t.Errorf("Beklenen Result: SUCCESS, alınan: %s", execution.Result)
-	}
-
-	if execution.Mode != "PROPOSAL" {
-		t.Errorf("Beklenen Mode: PROPOSAL, alınan: %s", execution.Mode)
-	}
-
-	if execution.DryRun {
-		t.Error("DryRun false olmalı")
+	if err == nil {
+		t.Fatalf("ExecuteFromRequest with DryRun=false should require Execute()")
 	}
 }

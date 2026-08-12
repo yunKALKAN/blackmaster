@@ -1,0 +1,51 @@
+# Devnet acceptance workflow — manual dispatch, real Solana Devnet transaction
+name: devnet-acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      solana_destination:
+        description: 'Recipient Solana public key (devnet)'
+        required: true
+        type: string
+      solana_amount:
+        description: 'Amount in SOL (default 0.001)'
+        required: false
+        default: '0.001'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  devnet-acceptance:
+    name: RC-1 Devnet Acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: devnet
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build CLI
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p dist
+          go build -trimpath -o dist/blackmaster-linux-amd64 ./cmd/mios
+
+      - name: Run RC-1 devnet acceptance
+        env:
+          SOLANA_PRIVATE_KEY: ${{ secrets.SOLANA_PRIVATE_KEY }}
+          SOLANA_DESTINATION: ${{ github.event.inputs.solana_destination }}
+          SOLANA_AMOUNT: ${{ github.event.inputs.solana_amount }}
+          GOOS: linux
+        run: |
+          go test -tags=devnet -v -run 'TestRC1_Acceptance|TestNativeTransfer_RC1' ./internal/executor

@@ -64,8 +64,20 @@ git push origin main
 ```powershell
 cd C:\Mucize_EAIOS\MIOS
 go test ./... -count=1
+go test -race ./... -count=1
 go build -o dist/blackmaster ./cmd/mios
 # Make (Git Bash / WSL): make test | make build | make security
+```
+
+### Withdrawal environment (Devnet only)
+
+```powershell
+$env:SOLANA_PRIVATE_KEY = "<base58-treasury-private-key>"
+$env:SOLANA_DESTINATION = "<recipient-solana-public-key>"
+$env:SOLANA_AMOUNT = "0.001"
+dist\blackmaster.exe payment build
+dist\blackmaster.exe payment propose
+dist\blackmaster.exe payment execute --broadcast
 ```
 
 ```powershell

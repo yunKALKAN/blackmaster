@@ -2,6 +2,8 @@ package executor
 
 import (
 	"fmt"
+
+	"github.com/mucize/mios/internal/blockchain"
 )
 
 // WalletRuntime cüzdan çalışma zamanı durumu
@@ -17,19 +19,27 @@ type WalletRuntime struct {
 
 // NewWalletRuntime yeni bir cüzdan çalışma zamanı oluşturur
 func NewWalletRuntime() *WalletRuntime {
-	return &WalletRuntime{
+	wr := &WalletRuntime{
 		WalletID:    "MIOS_DEVNET_TREASURY",
-		PublicKey:   "EAACX7cN3PUWtsYPiRAMM1itr54v2pdvj3ADni2vJceu",
-		Balance:     0.997412104,
 		Network:     "devnet",
 		Chain:       "solana",
-		Ready:       false,
+		Balance:     0,
 		LastChecked: "",
 	}
+	_ = wr.Load()
+	return wr
 }
 
-// Load cüzdanı yükler
+// Load cüzdanı yükler ve public key'i signer'dan türetir
 func (wr *WalletRuntime) Load() error {
+	signer, err := blockchain.NewSigner()
+	if err != nil {
+		wr.Ready = false
+		wr.PublicKey = ""
+		return err
+	}
+
+	wr.PublicKey = signer.PublicKey().String()
 	wr.Ready = true
 	return nil
 }
@@ -59,6 +69,6 @@ func (wr *WalletRuntime) GetStatus() string {
 
 // String string temsilini döndürür
 func (wr *WalletRuntime) String() string {
-	return fmt.Sprintf("Wallet: %s | Balance: %.9f SOL | Status: %s", 
+	return fmt.Sprintf("Wallet: %s | Balance: %.9f SOL | Status: %s",
 		wr.WalletID, wr.Balance, wr.GetStatus())
 }

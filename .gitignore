@@ -54,3 +54,6 @@ artifacts/tmp/
 *.test
 vendor/
 *.bak
+
+mios-devnet.json
+mios-dest.json

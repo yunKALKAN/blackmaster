@@ -41,7 +41,7 @@ func TestClient_Payment_Idempotency(t *testing.T) {
 			ChainID:         req.ChainID,
 			To:              req.To,
 			AmountMZC:       req.AmountMZC,
-			CreatedAt:       time.Now().UTC(),
+			CreatedAt:       time.Now().UTC().Format(time.RFC3339Nano),
 			Verification: map[string]interface{}{
 				"tx_hash":      "0xabc",
 				"block_number": 42,
@@ -108,7 +108,7 @@ func TestClient_Payment_DryRun(t *testing.T) {
 			ChainID:         137,
 			To:              "0xe81cbbd77f62509cde88aa6ba1a98cd8c59c13d9",
 			AmountMZC:       "0.5",
-			CreatedAt:       time.Now().UTC(),
+			CreatedAt:       time.Now().UTC().Format(time.RFC3339Nano),
 			Verification: map[string]interface{}{
 				"dry_run":     true,
 				"transaction": map[string]interface{}{"to": "0x..."},

@@ -42,7 +42,7 @@ type PaymentResponse struct {
 	ChainID         int                    `json:"chain_id"`
 	To              string                 `json:"to"`
 	AmountMZC       string                 `json:"amount_mzc"`
-	CreatedAt       time.Time              `json:"created_at"`
+	CreatedAt       string                 `json:"created_at"`
 	Verification    map[string]interface{} `json:"verification,omitempty"`
 }
 

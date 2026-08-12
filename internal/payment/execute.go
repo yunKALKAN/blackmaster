@@ -105,6 +105,7 @@ func (s *ExecuteService) Execute(
 
 			audit := s.auditLedger.RecordFromExecution(execution, receipt.ReceiptID)
 			execution.AuditID = audit.AuditID
+			receipt.AuditID = audit.AuditID
 		}
 	} else {
 		request := &executor.ExecuteRequest{

@@ -1,6 +1,8 @@
 package executor
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"time"
 )
@@ -10,6 +12,7 @@ type Audit struct {
 	AuditID     string    `json:"audit_id"`
 	ProposalID  string    `json:"proposal_id"`
 	ExecutionID string    `json:"execution_id"`
+	ReceiptID   string    `json:"receipt_id"`
 	ReceiptHash string    `json:"receipt_hash"`
 	Signature   string    `json:"signature"`
 	TxID        string    `json:"tx_id"`
@@ -35,12 +38,13 @@ func NewAuditLedger() *AuditLedger {
 }
 
 // Record Audit kaydı oluşturur
-func (al *AuditLedger) Record(proposalID, executionID, receiptHash string, status string) *Audit {
+func (al *AuditLedger) Record(proposalID, executionID, receiptID string, status string) *Audit {
 	audit := &Audit{
 		AuditID:     generateAuditID(),
 		ProposalID:  proposalID,
 		ExecutionID: executionID,
-		ReceiptHash: receiptHash,
+		ReceiptID:   receiptID,
+		ReceiptHash: generateReceiptHash(receiptID),
 		Timestamp:   time.Now(),
 		Status:      status,
 	}
@@ -50,12 +54,13 @@ func (al *AuditLedger) Record(proposalID, executionID, receiptHash string, statu
 }
 
 // RecordFromExecution Execution'den Audit kaydı oluşturur
-func (al *AuditLedger) RecordFromExecution(execution *Execution, receiptHash string) *Audit {
+func (al *AuditLedger) RecordFromExecution(execution *Execution, receiptID string) *Audit {
 	audit := &Audit{
 		AuditID:     generateAuditID(),
 		ProposalID:  execution.ProposalID,
 		ExecutionID: execution.ExecutionID,
-		ReceiptHash: receiptHash,
+		ReceiptID:   receiptID,
+		ReceiptHash: generateReceiptHash(receiptID),
 		Signature:   execution.Signature,
 		TxID:        execution.TxID,
 		Slot:        execution.Slot,
@@ -77,6 +82,7 @@ func (al *AuditLedger) RecordFromExecutionReport(report *ExecutionReport, receip
 		AuditID:     generateAuditID(),
 		ProposalID:  report.ProposalID,
 		ExecutionID: report.ExecutionID,
+		ReceiptID:   receiptID,
 		ReceiptHash: generateReceiptHash(receiptID),
 		Signature:   report.Signature,
 		TxID:        report.TxID,
@@ -100,7 +106,11 @@ func (al *AuditLedger) GetAudits() []Audit {
 
 // generateAuditID audit ID'si üretir
 func generateAuditID() string {
-	return fmt.Sprintf("AUDIT-%d", time.Now().UnixNano())
+	b := make([]byte, 8)
+	if _, err := rand.Read(b); err != nil {
+		panic(fmt.Sprintf("audit id entropy unavailable: %v", err))
+	}
+	return "AUDIT-" + hex.EncodeToString(b)
 }
 
 // generateReceiptHash Receipt hash'i üretir

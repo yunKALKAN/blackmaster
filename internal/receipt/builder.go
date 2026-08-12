@@ -2,7 +2,6 @@ package receipt
 
 import (
 	"fmt"
-	"sync/atomic"
 	"time"
 
 	"github.com/mucize/mios/internal/executor"
@@ -15,8 +14,6 @@ type Builder interface {
 }
 
 type receiptBuilder struct{}
-
-var receiptCounter uint64
 
 // NewBuilder yeni bir Builder oluşturur
 func NewBuilder() Builder {
@@ -45,12 +42,6 @@ func NewReceipt(receiptID, proposalID, planID string, transactions, succeeded, f
 		Version:      "1.0.0",
 		Mode:         "RECEIPT",
 	}
-}
-
-// nextReceiptID benzersiz receipt ID üretir (atomic)
-func nextReceiptID() string {
-	n := atomic.AddUint64(&receiptCounter, 1)
-	return fmt.Sprintf("RCPT-%06d", n)
 }
 
 // Build Receipt oluşturur
@@ -85,6 +76,7 @@ func (b *receiptBuilder) Build(proposalID, planID string, txCount, succeeded int
 func (b *receiptBuilder) BuildFromExecution(execution *executor.Execution) (*Receipt, error) {
 	receipt := NewReceipt(nextReceiptID(), execution.ProposalID, execution.PlanID,
 		execution.Transactions, execution.Succeeded, execution.Failed)
+	receipt.ExecutionID = execution.ExecutionID
 	receipt.Result = execution.Result
 	receipt.Signature = execution.Signature
 	receipt.TxID = execution.TxID
@@ -96,6 +88,7 @@ func (b *receiptBuilder) BuildFromExecution(execution *executor.Execution) (*Rec
 	receipt.ExplorerURL = execution.ExplorerURL
 	receipt.VerificationStatus = execution.VerificationStatus
 	receipt.CFELID = execution.CFELID
+	receipt.AuditID = execution.AuditID
 
 	// Verified execution required for a SUCCESS receipt
 	if receipt.Result == "SUCCESS" && receipt.VerificationStatus != "VERIFIED" {
@@ -126,6 +119,7 @@ func (b *ReceiptBuilder) BuildFromExecution(execution *executor.Execution) (*Rec
 func (b *ReceiptBuilder) BuildFromExecutionReport(report *executor.ExecutionReport) (*Receipt, error) {
 	receipt := NewReceipt(nextReceiptID(), report.ProposalID, report.PlanID,
 		report.Transactions, report.Succeeded, report.Failed)
+	receipt.ExecutionID = report.ExecutionID
 	receipt.Result = report.Result
 	receipt.Signature = report.Signature
 	receipt.TxID = report.TxID
@@ -137,6 +131,7 @@ func (b *ReceiptBuilder) BuildFromExecutionReport(report *executor.ExecutionRepo
 	receipt.ExplorerURL = report.ExplorerURL
 	receipt.VerificationStatus = report.VerificationStatus
 	receipt.CFELID = report.CFELID
+	receipt.AuditID = report.AuditID
 
 	if receipt.Result == "SUCCESS" && receipt.VerificationStatus != "VERIFIED" {
 		return nil, fmt.Errorf("receipt cannot be SUCCESS without VERIFIED execution")

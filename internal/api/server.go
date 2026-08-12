@@ -20,32 +20,32 @@ func NewServer(store Store) *Server {
 
 	mux := http.NewServeMux()
 
-	// Health & status
+	// Health & status (unauthenticated)
 	mux.HandleFunc("/health", handler.Health)
-	mux.HandleFunc("/status", handler.Status)
+	mux.HandleFunc("/status", RequireAuth(handler.Status))
 
 	// Wallet / treasury
-	mux.HandleFunc("/wallet", handler.Wallet)
-	mux.HandleFunc("/treasury", handler.Treasury)
+	mux.HandleFunc("/wallet", RequireAuth(handler.Wallet))
+	mux.HandleFunc("/treasury", RequireAuth(handler.Treasury))
 
 	// Payments & proposals
-	mux.HandleFunc("/payments", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/payments", RequireAuth(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			handler.errorJSON(w, http.StatusMethodNotAllowed, "only POST")
 			return
 		}
 		handler.CreatePayment(w, r)
-	})
-	mux.HandleFunc("/proposals", func(w http.ResponseWriter, r *http.Request) {
+	}))
+	mux.HandleFunc("/proposals", RequireAuth(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			handler.errorJSON(w, http.StatusMethodNotAllowed, "only POST")
 			return
 		}
 		handler.CreateProposal(w, r)
-	})
+	}))
 
 	// Transactions
-	mux.HandleFunc("/transactions", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/transactions", RequireAuth(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			handler.ListTransactions(w, r)
 			return
@@ -55,13 +55,13 @@ func NewServer(store Store) *Server {
 			return
 		}
 		handler.errorJSON(w, http.StatusMethodNotAllowed, "only GET or POST")
-	})
-	mux.HandleFunc("/transactions/", handler.GetTransaction)
+	}))
+	mux.HandleFunc("/transactions/", RequireAuth(handler.GetTransaction))
 
 	// Receipts, audit, CFEL
-	mux.HandleFunc("/receipts/", handler.GetReceipt)
-	mux.HandleFunc("/audit/", handler.GetAudit)
-	mux.HandleFunc("/cfel/", handler.GetCFEL)
+	mux.HandleFunc("/receipts/", RequireAuth(handler.GetReceipt))
+	mux.HandleFunc("/audit/", RequireAuth(handler.GetAudit))
+	mux.HandleFunc("/cfel/", RequireAuth(handler.GetCFEL))
 
 	// Static web panel
 	webDir := os.Getenv("MIOS_WEB_DIR")

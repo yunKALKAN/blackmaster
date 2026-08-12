@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/mucize/mios/internal/blockchain"
+	"github.com/mucize/mios/internal/config"
 )
 
 // StatusCommand chain status komutunu temsil eder
@@ -25,9 +26,9 @@ func (c *StatusCommand) Execute() error {
 
 	fmt.Println("BLACKMASTER")
 	fmt.Println()
-	fmt.Println("Product      : MIOS v0.2.0")
-	fmt.Println("Architecture : v3.2")
-	fmt.Println("Environment  : DEVNET")
+	fmt.Printf("Product      : MIOS v0.2.0\n")
+	fmt.Printf("Architecture : v3.2\n")
+	fmt.Printf("Environment  : %s\n", config.GetNetwork())
 	fmt.Println()
 	fmt.Println("--------------------------------")
 	fmt.Println()
@@ -39,7 +40,7 @@ func (c *StatusCommand) Execute() error {
 	}
 
 	fmt.Printf("Chain         : %s\n", c.client.Name())
-	fmt.Printf("RPC           : %s\n", "https://api.devnet.solana.com")
+	fmt.Printf("RPC           : %s\n", config.GetRPCURL())
 	fmt.Printf("Client        : %s\n", status.NodeVersion)
 	fmt.Printf("Genesis Hash  : %s\n", status.GenesisHash)
 	fmt.Printf("Current Slot  : %d\n", status.Slot)

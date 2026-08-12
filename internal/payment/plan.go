@@ -2,10 +2,12 @@ package payment
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"strconv"
 	"time"
 
+	"github.com/mucize/mios/internal/config"
 	"github.com/mucize/mios/internal/executor"
 )
 
@@ -36,7 +38,7 @@ func (g *PaymentPlanGenerator) GeneratePlan() (*PaymentPlan, error) {
 	return &PaymentPlan{
 		PlanID:         planID,
 		CreatedAt:      time.Now(),
-		Network:        "devnet",
+		Network:        config.GetNetwork(),
 		TreasuryWallet: wallet.PublicKey,
 		PaymentCount:   1,
 		TotalAmount:    payment.Amount,
@@ -48,27 +50,22 @@ func (g *PaymentPlanGenerator) GeneratePlan() (*PaymentPlan, error) {
 
 // generatePayment gerçek execution için payment oluşturur.
 // SOLANA_DESTINATION ve SOLANA_AMOUNT ortam değişkenlerini kullanır.
-// Demo modu için MIOS_DEMO=1 ayarlanabilir; bu durumda gerçek transfer yapılmaz.
 func (g *PaymentPlanGenerator) generatePayment() (*Payment, error) {
 	recipient := os.Getenv("SOLANA_DESTINATION")
-	amount := 0.001
-
-	demo := os.Getenv("MIOS_DEMO") == "1" || os.Getenv("MIOS_DEMO") == "true"
-
-	if !demo && recipient == "" {
-		return nil, fmt.Errorf("SOLANA_DESTINATION environment variable is required for production plan; set MIOS_DEMO=1 for dry-run demo")
-	}
-
 	if recipient == "" {
-		recipient = "MIOS_DEMO_DESTINATION"
+		return nil, fmt.Errorf("SOLANA_DESTINATION environment variable is required")
 	}
 
+	amount := 0.001
 	if raw := os.Getenv("SOLANA_AMOUNT"); raw != "" {
-		if parsed, err := strconv.ParseFloat(raw, 64); err == nil && parsed > 0 {
-			amount = parsed
-		} else if err != nil {
+		parsed, err := strconv.ParseFloat(raw, 64)
+		if err != nil {
 			return nil, fmt.Errorf("SOLANA_AMOUNT invalid: %w", err)
 		}
+		if parsed <= 0 || !isFinite(parsed) {
+			return nil, fmt.Errorf("SOLANA_AMOUNT must be positive and finite")
+		}
+		amount = parsed
 	}
 
 	return &Payment{
@@ -80,4 +77,8 @@ func (g *PaymentPlanGenerator) generatePayment() (*Payment, error) {
 		Status:      "PENDING",
 		CreatedAt:   time.Now(),
 	}, nil
+}
+
+func isFinite(v float64) bool {
+	return !math.IsNaN(v) && !math.IsInf(v, 0)
 }

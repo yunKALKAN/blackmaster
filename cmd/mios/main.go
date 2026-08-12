@@ -11,6 +11,7 @@ import (
 	"github.com/mucize/mios/internal/cli/receipt"
 	"github.com/mucize/mios/internal/cli/treasury"
 	"github.com/mucize/mios/internal/cli/wallet"
+	"github.com/mucize/mios/internal/config"
 	paymentdomain "github.com/mucize/mios/internal/payment"
 	proposaldomain "github.com/mucize/mios/internal/proposal"
 	receiptdomain "github.com/mucize/mios/internal/receipt"
@@ -90,8 +91,8 @@ func main() {
 		if subCommand == "status" {
 			// Blockchain client oluştur
 			cfg := &blockchain.Config{
-				RPCURL:  "https://api.devnet.solana.com",
-				Network: "devnet",
+				RPCURL:  config.GetRPCURL(),
+				Network: config.GetNetwork(),
 				Timeout: 30,
 			}
 

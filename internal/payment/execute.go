@@ -3,6 +3,7 @@ package payment
 import (
 	"fmt"
 
+	"github.com/mucize/mios/internal/config"
 	"github.com/mucize/mios/internal/executor"
 	"github.com/mucize/mios/internal/proposal"
 	"github.com/mucize/mios/src/squads"
@@ -45,10 +46,14 @@ func (s *ExecuteService) Execute(
 	var execution *executor.Execution
 
 	if broadcast {
+		if err := config.ValidateNetwork(); err != nil {
+			return nil, err
+		}
+
 		adapter, err := executor.NewBlockchainAdapter(
-			"devnet",
+			config.GetNetwork(),
 			"solana",
-			"https://api.devnet.solana.com",
+			config.GetRPCURL(),
 		)
 		if err != nil {
 			return nil, fmt.Errorf("blockchain adapter: %w", err)

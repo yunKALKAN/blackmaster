@@ -57,3 +57,5 @@ vendor/
 
 mios-devnet.json
 mios-dest.json
+real-wallets.json
+solana-devnet-wallet.json

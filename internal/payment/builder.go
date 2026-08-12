@@ -33,3 +33,15 @@ func (b *Builder) Build() (*PaymentPlan, error) {
 
 	return plan, nil
 }
+
+// BuildWith creates a validated payment plan for a specific destination and amount.
+func (b *Builder) BuildWith(destination string, amount float64) (*PaymentPlan, error) {
+	plan, err := b.planGenerator.GeneratePlanWith(destination, amount)
+	if err != nil {
+		return nil, fmt.Errorf("plan oluşturma hatası: %w", err)
+	}
+	if err := b.validator.ValidatePlan(plan); err != nil {
+		return nil, fmt.Errorf("plan doğrulama hatası: %w", err)
+	}
+	return plan, nil
+}

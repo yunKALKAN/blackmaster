@@ -25,12 +25,29 @@ func NewPaymentPlanGenerator() *PaymentPlanGenerator {
 
 // GeneratePlan yeni bir Payment planı oluşturur
 func (g *PaymentPlanGenerator) GeneratePlan() (*PaymentPlan, error) {
+	recipient := os.Getenv("SOLANA_DESTINATION")
+	amount := 0.001
+	if raw := os.Getenv("SOLANA_AMOUNT"); raw != "" {
+		parsed, err := strconv.ParseFloat(raw, 64)
+		if err != nil {
+			return nil, fmt.Errorf("SOLANA_AMOUNT invalid: %w", err)
+		}
+		if parsed <= 0 || !isFinite(parsed) {
+			return nil, fmt.Errorf("SOLANA_AMOUNT must be positive and finite")
+		}
+		amount = parsed
+	}
+	return g.GeneratePlanWith(recipient, amount)
+}
+
+// GeneratePlanWith creates a payment plan for the given recipient and amount.
+func (g *PaymentPlanGenerator) GeneratePlanWith(recipient string, amount float64) (*PaymentPlan, error) {
 	planID := fmt.Sprintf("PLAN-%06d", g.nextPlanID)
 	g.nextPlanID++
 
 	wallet := executor.NewWalletRuntime()
 
-	payment, err := g.generatePayment()
+	payment, err := g.generatePayment(recipient, amount)
 	if err != nil {
 		return nil, err
 	}
@@ -49,23 +66,12 @@ func (g *PaymentPlanGenerator) GeneratePlan() (*PaymentPlan, error) {
 }
 
 // generatePayment gerçek execution için payment oluşturur.
-// SOLANA_DESTINATION ve SOLANA_AMOUNT ortam değişkenlerini kullanır.
-func (g *PaymentPlanGenerator) generatePayment() (*Payment, error) {
-	recipient := os.Getenv("SOLANA_DESTINATION")
+func (g *PaymentPlanGenerator) generatePayment(recipient string, amount float64) (*Payment, error) {
 	if recipient == "" {
-		return nil, fmt.Errorf("SOLANA_DESTINATION environment variable is required")
+		return nil, fmt.Errorf("destination is required")
 	}
-
-	amount := 0.001
-	if raw := os.Getenv("SOLANA_AMOUNT"); raw != "" {
-		parsed, err := strconv.ParseFloat(raw, 64)
-		if err != nil {
-			return nil, fmt.Errorf("SOLANA_AMOUNT invalid: %w", err)
-		}
-		if parsed <= 0 || !isFinite(parsed) {
-			return nil, fmt.Errorf("SOLANA_AMOUNT must be positive and finite")
-		}
-		amount = parsed
+	if amount <= 0 || !isFinite(amount) {
+		return nil, fmt.Errorf("amount must be positive and finite")
 	}
 
 	return &Payment{

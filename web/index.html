@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIOS Panel</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b0c10; color: #c5c6c7; margin: 0; padding: 2rem; }
+    h1 { color: #66fcf1; }
+    .card { background: #1f2833; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; max-width: 600px; }
+    label { display: block; margin-top: 1rem; color: #45a29e; }
+    input, button { width: 100%; padding: 0.75rem; margin-top: 0.5rem; background: #0b0c10; color: #c5c6c7; border: 1px solid #45a29e; border-radius: 4px; box-sizing: border-box; }
+    button { background: #45a29e; color: #0b0c10; cursor: pointer; font-weight: bold; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    pre { background: #0b0c10; padding: 1rem; border-radius: 4px; overflow-x: auto; }
+    .success { color: #66fcf1; }
+    .error { color: #ff6b6b; }
+    a { color: #66fcf1; }
+  </style>
+</head>
+<body>
+  <h1>MIOS Withdrawal</h1>
+
+  <div class="card">
+    <h2>Treasury</h2>
+    <button id="loadStatus">Load Status</button>
+    <pre id="statusResult">Not loaded</pre>
+  </div>
+
+  <div class="card">
+    <h2>New Payment</h2>
+    <label for="destination">Destination Address</label>
+    <input id="destination" type="text" placeholder="Solana public key" />
+    <label for="amount">Amount (SOL)</label>
+    <input id="amount" type="number" step="0.001" value="0.001" />
+    <button id="submitPayment">Submit & Execute</button>
+    <pre id="paymentResult"></pre>
+  </div>
+
+  <div class="card">
+    <h2>Recent Transactions</h2>
+    <button id="loadTransactions">Load</button>
+    <pre id="transactionsResult"></pre>
+  </div>
+
+  <script>
+    const statusResult = document.getElementById('statusResult');
+    const paymentResult = document.getElementById('paymentResult');
+    const transactionsResult = document.getElementById('transactionsResult');
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    document.getElementById('loadStatus').addEventListener('click', async () => {
+      statusResult.textContent = 'Loading...';
+      const { data } = await api('/status');
+      statusResult.textContent = JSON.stringify(data, null, 2);
+    });
+
+    document.getElementById('submitPayment').addEventListener('click', async () => {
+      const destination = document.getElementById('destination').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value);
+      paymentResult.textContent = 'Submitting...';
+      const { ok, data } = await api('/transactions', {
+        method: 'POST',
+        body: JSON.stringify({ destination, amount })
+      });
+      paymentResult.className = ok ? 'success' : 'error';
+      paymentResult.textContent = JSON.stringify(data, null, 2);
+      if (ok && data.explorer_url) {
+        paymentResult.innerHTML += `<br><a href="${data.explorer_url}" target="_blank">View on Explorer</a>`;
+      }
+    });
+
+    document.getElementById('loadTransactions').addEventListener('click', async () => {
+      transactionsResult.textContent = 'Loading...';
+      const { data } = await api('/transactions');
+      transactionsResult.textContent = JSON.stringify(data, null, 2);
+    });
+  </script>
+</body>
+</html>

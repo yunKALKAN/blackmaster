@@ -16,6 +16,7 @@ type APIService struct {
 	proposalBuilder   *proposal.ProposalBuilder
 	proposalValidator *proposal.Validator
 	executeService    *payment.ExecuteService
+	policy            *PolicyAuthorizer
 	store             Store
 }
 
@@ -26,6 +27,7 @@ func NewAPIService(store Store) *APIService {
 		proposalBuilder:   proposal.NewProposalBuilder(),
 		proposalValidator: proposal.NewValidator(),
 		executeService:    payment.NewExecuteService(),
+		policy:            NewPolicyAuthorizer(),
 		store:             store,
 	}
 }
@@ -83,6 +85,9 @@ func (s *APIService) ExecuteTransaction(req PaymentRequest) (*TransactionRespons
 	if err := config.ValidateNetwork(); err != nil {
 		return nil, err
 	}
+	if err := s.policy.Authorize(req); err != nil {
+		return nil, err
+	}
 
 	wallet := executor.NewWalletRuntime()
 	_ = wallet.Load()
@@ -116,23 +121,27 @@ func (s *APIService) ExecuteTransaction(req PaymentRequest) (*TransactionRespons
 
 	now := time.Now()
 	ur := UserRequest{
-		ID:          generateRequestID(),
-		Destination: req.Destination,
-		Amount:      req.Amount,
-		Network:     config.GetNetwork(),
-		Status:      report.Result,
-		PaymentID:   "PAY-001",
-		PlanID:      plan.PlanID,
-		ProposalID:  prop.ProposalID,
-		Signature:   report.Signature,
-		TxID:        report.TxID,
-		Slot:        int64(report.Slot),
-		CFELID:      report.CFELID,
-		ReceiptID:   report.ReceiptID,
-		AuditID:     report.AuditID,
-		ExplorerURL: report.ExplorerURL,
-		CreatedAt:   now,
-		CompletedAt: now,
+		ID:           generateRequestID(),
+		Destination:  req.Destination,
+		Amount:       req.Amount,
+		Network:      config.GetNetwork(),
+		Status:       report.Result,
+		PaymentID:    "PAY-001",
+		PlanID:       plan.PlanID,
+		ProposalID:   prop.ProposalID,
+		Signature:    report.Signature,
+		TxID:         report.TxID,
+		Slot:         int64(report.Slot),
+		Source:       report.Source,
+		Fee:          report.Fee,
+		Confirmation: report.Confirmation,
+		MetaErr:      report.MetaErr,
+		CFELID:       report.CFELID,
+		ReceiptID:    report.ReceiptID,
+		AuditID:      report.AuditID,
+		ExplorerURL:  report.ExplorerURL,
+		CreatedAt:    now,
+		CompletedAt:  now,
 	}
 
 	if err := s.store.Save(ur.ID, "request", ur, map[string]string{
@@ -143,19 +152,22 @@ func (s *APIService) ExecuteTransaction(req PaymentRequest) (*TransactionRespons
 	}
 
 	return &TransactionResponse{
-		RequestID:   ur.ID,
-		Signature:   ur.Signature,
-		TxID:        ur.TxID,
-		Slot:        ur.Slot,
-		Network:     ur.Network,
-		Destination: ur.Destination,
-		Amount:      fmt.Sprintf("%.9f SOL", ur.Amount),
-		Fee:         fmt.Sprintf("%.9f SOL", report.Fee),
-		Status:      ur.Status,
-		CFELID:      ur.CFELID,
-		ReceiptID:   ur.ReceiptID,
-		AuditID:     ur.AuditID,
-		ExplorerURL: ur.ExplorerURL,
+		RequestID:    ur.ID,
+		Signature:    ur.Signature,
+		TxID:         ur.TxID,
+		Slot:         ur.Slot,
+		Confirmation: ur.Confirmation,
+		MetaErr:      ur.MetaErr,
+		Source:       ur.Source,
+		Network:      ur.Network,
+		Destination:  ur.Destination,
+		Amount:       fmt.Sprintf("%.9f SOL", ur.Amount),
+		Fee:          fmt.Sprintf("%.9f SOL", report.Fee),
+		Status:       ur.Status,
+		CFELID:       ur.CFELID,
+		ReceiptID:    ur.ReceiptID,
+		AuditID:      ur.AuditID,
+		ExplorerURL:  ur.ExplorerURL,
 	}, nil
 }
 

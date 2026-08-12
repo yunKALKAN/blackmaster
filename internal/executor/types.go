@@ -12,6 +12,9 @@ type TransactionResult struct {
 	TxID               string
 	Slot               uint64
 	Fee                float64
+	Confirmation       string
+	MetaErr            string
+	Source             string
 	ExplorerURL        string
 	VerificationStatus string
 	Mode               string
@@ -36,11 +39,14 @@ type Execution struct {
 	Slot      uint64
 	Fee       float64
 
+	Source      string
 	Network     string
 	Destination string
 	Amount      float64
 
-	ExplorerURL string
+	Confirmation string
+	MetaErr      string
+	ExplorerURL  string
 
 	VerificationStatus string
 	CFELID             string
@@ -66,11 +72,14 @@ type ExecutionReport struct {
 	Slot uint64
 	Fee  float64
 
+	Source      string
 	Network     string
 	Destination string
 	Amount      float64
 
-	ExplorerURL string
+	Confirmation string
+	MetaErr      string
+	ExplorerURL  string
 
 	Transactions int
 	Succeeded    int

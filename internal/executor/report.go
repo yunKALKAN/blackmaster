@@ -43,11 +43,14 @@ func (r *ReportGenerator) GenerateReport(
 
 		Fee: execution.Fee,
 
+		Source:      execution.Source,
 		Network:     execution.Network,
 		Destination: execution.Destination,
 		Amount:      execution.Amount,
 
-		ExplorerURL: execution.ExplorerURL,
+		Confirmation: execution.Confirmation,
+		MetaErr:      execution.MetaErr,
+		ExplorerURL:  execution.ExplorerURL,
 
 		// Verification
 		VerificationStatus: execution.VerificationStatus,

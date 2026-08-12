@@ -33,6 +33,8 @@ type Transaction struct {
 	Slot      uint64
 	Fee       float64
 
+	Confirmation       string
+	MetaErr            string
 	ExplorerURL        string
 	VerificationStatus string
 }
@@ -317,6 +319,12 @@ func (b *BlockchainAdapter) Confirm(
 
 			tx.Slot = result.Slot
 			tx.Fee = float64(result.Fee) / float64(solana.LAMPORTS_PER_SOL)
+			tx.Confirmation = "FINALIZED"
+			if result.Err == nil {
+				tx.MetaErr = "null"
+			} else {
+				tx.MetaErr = fmt.Sprintf("%v", result.Err)
+			}
 
 			tx.VerificationStatus = "VERIFIED"
 
@@ -380,6 +388,9 @@ func (b *BlockchainAdapter) ExecuteTransfer(
 		TxID:               tx.TxID,
 		Slot:               tx.Slot,
 		Fee:                tx.Fee,
+		Confirmation:       tx.Confirmation,
+		MetaErr:            tx.MetaErr,
+		Source:             tx.From,
 		ExplorerURL:        tx.ExplorerURL,
 		VerificationStatus: tx.VerificationStatus,
 	}, nil

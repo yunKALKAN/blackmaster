@@ -12,8 +12,11 @@ func RequireAuth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		key := strings.TrimSpace(os.Getenv("MIOS_API_KEY"))
 		if key == "" {
-			// In development with no API key configured, allow the request.
-			next(w, r)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_ = json.NewEncoder(w).Encode(map[string]string{
+				"error": "MIOS_API_KEY not configured",
+			})
 			return
 		}
 

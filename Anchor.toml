@@ -1,0 +1,25 @@
+[features]
+seeds = true
+skip-lint = false
+
+[workspace]
+members = ["programs/mios_economy"]
+
+[programs.localnet]
+mios_economy = "821R5hZT4cwvo2Q3dqrWY4Nj8zVhNi5Q6MHYhKBAKc56"
+
+[programs.devnet]
+mios_economy = "821R5hZT4cwvo2Q3dqrWY4Nj8zVhNi5Q6MHYhKBAKc56"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts"
+
+test_validator = "solana-test-validator"
+
+[test]
+startup_wait = 10000
+shutdown_wait = 2000

@@ -1,0 +1,257 @@
+{
+  "version": "0.1.0",
+  "name": "mios_economy",
+  "address": "821R5hZT4cwvo2Q3dqrWY4Nj8zVhNi5Q6MHYhKBAKc56",
+  "metadata": {
+    "name": "mios_economy",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "MIOS on-chain economy layer for usage, fee, reward and treasury management"
+  },
+  "instructions": [
+    {
+      "name": "initialize_treasury",
+      "discriminator": [124, 186, 211, 195, 85, 165, 129, 166],
+      "accounts": [
+        {
+          "name": "operator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "treasury",
+          "writable": true,
+          "pda": {
+            "seeds": [{ "kind": "const", "value": [116, 114, 101, 97, 115, 117, 114, 121] }]
+          }
+        },
+        {
+          "name": "operator_authority",
+          "writable": true,
+          "pda": {
+            "seeds": [{ "kind": "const", "value": [111, 112, 101, 114, 97, 116, 111, 114, 95, 97, 117, 116, 104, 111, 114, 105, 116, 121] }]
+          }
+        },
+        {
+          "name": "fee_treasury",
+          "writable": true,
+          "pda": {
+            "seeds": [{ "kind": "const", "value": [102, 101, 101, 95, 116, 114, 101, 97, 115, 117, 114, 121] }]
+          }
+        },
+        {
+          "name": "reward_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [{ "kind": "const", "value": [114, 101, 119, 97, 114, 100, 95, 118, 97, 117, 108, 116] }]
+          }
+        },
+        {
+          "name": "wrapped_mzc_mint",
+          "writable": true,
+          "pda": {
+            "seeds": [{ "kind": "const", "value": [119, 114, 97, 112, 112, 101, 100, 95, 109, 122, 99, 95, 109, 105, 110, 116] }]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        { "name": "wrapped_mzc_mint_address", "type": "pubkey" },
+        { "name": "wrapped_mzc_mint_decimals", "type": "u8" }
+      ]
+    },
+    {
+      "name": "record_usage",
+      "discriminator": [185, 5, 42, 72, 185, 187, 202, 147],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "user_usage",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              { "kind": "const", "value": [117, 115, 97, 103, 101] },
+              { "kind": "account", "path": "user" }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        { "name": "service_id", "type": "string" },
+        { "name": "usage_amount", "type": "u64" },
+        { "name": "timestamp", "type": "i64" }
+      ]
+    },
+    {
+      "name": "charge_fee",
+      "discriminator": [228, 164, 147, 10, 76, 19, 86, 221],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "fee_treasury",
+          "writable": true,
+          "pda": {
+            "seeds": [{ "kind": "const", "value": [102, 101, 101, 95, 116, 114, 101, 97, 115, 117, 114, 121] }]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        { "name": "service_id", "type": "string" },
+        { "name": "amount", "type": "u64" }
+      ]
+    },
+    {
+      "name": "distribute_reward",
+      "discriminator": [135, 65, 136, 143, 108, 234, 198, 46],
+      "accounts": [
+        {
+          "name": "operator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "operator_authority",
+          "pda": {
+            "seeds": [{ "kind": "const", "value": [111, 112, 101, 114, 97, 116, 111, 114, 95, 97, 117, 116, 104, 111, 114, 105, 116, 121] }]
+          }
+        },
+        {
+          "name": "reward_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [{ "kind": "const", "value": [114, 101, 119, 97, 114, 100, 95, 118, 97, 117, 108, 116] }]
+          }
+        },
+        {
+          "name": "user",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        { "name": "amount", "type": "u64" }
+      ]
+    },
+    {
+      "name": "claim_reward",
+      "discriminator": [149, 95, 181, 242, 94, 90, 158, 162],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "reward_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [{ "kind": "const", "value": [114, 101, 119, 97, 114, 100, 95, 118, 97, 117, 108, 116] }]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        { "name": "amount", "type": "u64" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "TreasuryState",
+      "discriminator": [158, 60, 109, 101, 47, 81, 78, 180],
+      "fields": [
+        { "name": "operator_authority", "type": "pubkey", "offset": 8 },
+        { "name": "fee_treasury", "type": "pubkey" },
+        { "name": "reward_vault", "type": "pubkey" },
+        { "name": "wrapped_mzc_mint", "type": "pubkey" }
+      ]
+    },
+    {
+      "name": "OperatorAuthority",
+      "discriminator": [184, 234, 151, 131, 53, 56, 198, 86],
+      "fields": [
+        { "name": "authority", "type": "pubkey", "offset": 8 }
+      ]
+    },
+    {
+      "name": "FeeTreasury",
+      "discriminator": [80, 85, 116, 118, 97, 36, 68, 79],
+      "fields": [
+        { "name": "authority", "type": "pubkey", "offset": 8 },
+        { "name": "balance", "type": "u64" }
+      ]
+    },
+    {
+      "name": "RewardVault",
+      "discriminator": [124, 200, 48, 34, 77, 36, 154, 137],
+      "fields": [
+        { "name": "authority", "type": "pubkey", "offset": 8 },
+        { "name": "reward_pool", "type": "u64" },
+        { "name": "distributed_amount", "type": "u64" }
+      ]
+    },
+    {
+      "name": "WrappedMZCMint",
+      "discriminator": [71, 81, 115, 217, 111, 102, 92, 154],
+      "fields": [
+        { "name": "mint", "type": "pubkey", "offset": 8 },
+        { "name": "decimals", "type": "u8" }
+      ]
+    },
+    {
+      "name": "UserUsageAccount",
+      "discriminator": [215, 80, 131, 87, 18, 50, 5, 188],
+      "fields": [
+        { "name": "user", "type": "pubkey", "offset": 8 },
+        { "name": "total_usage", "type": "u64" },
+        { "name": "last_action", "type": "i64" },
+        { "name": "service_history", "type": { "vec": { "defined": "ServiceRecord" } } }
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "ServiceRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "service_id", "type": "string" },
+          { "name": "usage_amount", "type": "u64" },
+          { "name": "timestamp", "type": "i64" }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "ServiceIdTooLong", "msg": "Service ID exceeds maximum length" },
+    { "code": 6001, "name": "InvalidAmount", "msg": "Invalid amount" },
+    { "code": 6002, "name": "Unauthorized", "msg": "Unauthorized operator" },
+    { "code": 6003, "name": "InsufficientRewardPool", "msg": "Insufficient reward pool" },
+    { "code": 6004, "name": "ArithmeticOverflow", "msg": "Arithmetic overflow" }
+  ]
+}

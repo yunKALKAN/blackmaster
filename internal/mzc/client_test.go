@@ -87,6 +87,62 @@ func TestClient_Payment_MissingIdempotencyKey(t *testing.T) {
 	}
 }
 
+func TestClient_Payment_DryRun(t *testing.T) {
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/mzc/payment" {
+			t.Fatalf("expected /api/mzc/payment, got %s", r.URL.Path)
+		}
+		if r.URL.Query().Get("dry_run") != "true" {
+			t.Fatalf("expected dry_run=true, got %s", r.URL.Query().Get("dry_run"))
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(PaymentResponse{
+			PaymentIntentID: "PAY-DRY-001",
+			Status:          "DRYRUN",
+			TxHash:          nil,
+			PanelID:         "mucizework",
+			WalletID:        "E81_BALANCE_WALLET",
+			Asset:           "MZC",
+			ChainID:         137,
+			To:              "0xe81cbbd77f62509cde88aa6ba1a98cd8c59c13d9",
+			AmountMZC:       "0.5",
+			CreatedAt:       time.Now().UTC(),
+			Verification: map[string]interface{}{
+				"dry_run":     true,
+				"transaction": map[string]interface{}{"to": "0x..."},
+			},
+		})
+	})
+
+	server := httptest.NewServer(handler)
+	defer server.Close()
+
+	client := NewClient(server.URL)
+	req := PaymentRequest{
+		PaymentIntentID: "PAY-DRY-001",
+		WalletID:        "E81_BALANCE_WALLET",
+		PanelID:         "mucizework",
+		Asset:           "MZC",
+		ChainID:         137,
+		To:              "0xe81cbbd77f62509cde88aa6ba1a98cd8c59c13d9",
+		AmountMZC:       "0.5",
+		DryRun:          true,
+	}
+
+	resp, err := client.Payment(context.Background(), req)
+	if err != nil {
+		t.Fatalf("payment dry-run: %v", err)
+	}
+	if resp.Status != "DRYRUN" {
+		t.Fatalf("expected DRYRUN, got %s", resp.Status)
+	}
+	if resp.TxHash != nil {
+		t.Fatalf("dry-run must not return a tx_hash: %+v", resp.TxHash)
+	}
+}
+
 func TestClient_Health(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/api/mzc/health" {

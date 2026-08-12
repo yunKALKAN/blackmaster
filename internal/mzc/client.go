@@ -25,6 +25,7 @@ type PaymentRequest struct {
 	ChainID         int    `json:"chain_id"`
 	To              string `json:"to"`
 	AmountMZC       string `json:"amount_mzc"`
+	DryRun          bool   `json:"-"`
 }
 
 // PaymentResponse is the shared MZC settlement result model.
@@ -32,6 +33,9 @@ type PaymentResponse struct {
 	PaymentIntentID string                 `json:"payment_intent_id"`
 	Status          string                 `json:"status"`
 	TxHash          *string                `json:"tx_hash"`
+	CfelID          string                 `json:"cfel_id,omitempty"`
+	ReceiptID       string                 `json:"receipt_id,omitempty"`
+	AuditID         string                 `json:"audit_id,omitempty"`
 	PanelID         string                 `json:"panel_id"`
 	WalletID        string                 `json:"wallet_id"`
 	Asset           string                 `json:"asset"`
@@ -110,6 +114,7 @@ func decodeJSON(resp *http.Response, out interface{}) error {
 
 // Payment sends an atomic MZC payment request to MZC_Core.
 // The PaymentIntentID is reused as the X-Request-ID idempotency header.
+// Set req.DryRun = true to build a transaction without broadcasting it.
 func (c *Client) Payment(ctx context.Context, req PaymentRequest) (*PaymentResponse, error) {
 	if req.PaymentIntentID == "" {
 		return nil, fmt.Errorf("PaymentIntentID is required for idempotency")
@@ -127,16 +132,32 @@ func (c *Client) Payment(ctx context.Context, req PaymentRequest) (*PaymentRespo
 		return nil, fmt.Errorf("To (recipient) is required")
 	}
 
+	u, err := c.url("/api/mzc/payment")
+	if err != nil {
+		return nil, err
+	}
+
+	q := url.Values{}
+	if req.DryRun {
+		q.Set("dry_run", "true")
+	}
+	if enc := q.Encode(); enc != "" {
+		u = u + "?" + enc
+	}
+
 	body, err := json.Marshal(req)
 	if err != nil {
 		return nil, err
 	}
 
-	headers := map[string]string{
-		"X-Request-ID": req.PaymentIntentID,
+	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, u, bytes.NewReader(body))
+	if err != nil {
+		return nil, err
 	}
+	httpReq.Header.Set("Content-Type", "application/json")
+	httpReq.Header.Set("X-Request-ID", req.PaymentIntentID)
 
-	resp, err := c.do(ctx, http.MethodPost, "/api/mzc/payment", headers, body)
+	resp, err := c.httpClient.Do(httpReq)
 	if err != nil {
 		return nil, err
 	}

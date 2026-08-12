@@ -68,12 +68,19 @@ func (s *ExecuteService) Execute(
 			return nil, fmt.Errorf("execution result nil")
 		}
 
-		if execution.VerificationStatus == "FINALIZED" && execution.Signature != "" {
+		if execution.VerificationStatus == "VERIFIED" && execution.Signature != "" {
 			record, err := s.cfelWriter.Write(
-				prop.ProposalID,
-				execution.Signature,
-				execution.Slot,
-				execution.VerificationStatus,
+				squads.CFELInput{
+					ProposalID:  prop.ProposalID,
+					Signature:   execution.Signature,
+					TxID:        execution.TxID,
+					Slot:        execution.Slot,
+					Network:     execution.Network,
+					Destination: execution.Destination,
+					Amount:      execution.Amount,
+					Fee:         execution.Fee,
+					Status:      execution.VerificationStatus,
+				},
 			)
 			if err != nil {
 				return nil, fmt.Errorf("cfel write failed: %w", err)

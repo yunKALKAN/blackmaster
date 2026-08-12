@@ -60,8 +60,8 @@ jobs:
         run: go install github.com/securego/gosec/v2/cmd/gosec@latest
 
       - name: Run gosec
-        # İlk tur: rapor üret; kritik yol govulncheck + gitleaks ile kilitli
-        run: gosec -quiet -exclude-generated ./... || true
+        # High-severity findings must break the security gate
+        run: gosec -quiet -severity high -confidence high -exclude-generated ./...
 
   production-eligibility:
     name: Production eligibility gate

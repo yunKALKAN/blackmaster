@@ -40,12 +40,12 @@ type Chain interface {
 
 // Balance gerçek zincir bakiyesi
 type Balance struct {
-	Address   string  `json:"address"`
-	Lamports  uint64  `json:"lamports"`
-	SOL       float64 `json:"sol"`
-	Decimals  uint8   `json:"decimals"`
-	Symbol    string  `json:"symbol"`
-	LastSlot  uint64  `json:"last_slot,omitempty"`
+	Address   string    `json:"address"`
+	Lamports  uint64    `json:"lamports"`
+	SOL       float64   `json:"sol"`
+	Decimals  uint8     `json:"decimals"`
+	Symbol    string    `json:"symbol"`
+	LastSlot  uint64    `json:"last_slot,omitempty"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
@@ -101,4 +101,15 @@ type Confirmation struct {
 	Status    string    `json:"status"`
 	Finalized bool      `json:"finalized"`
 	Time      time.Time `json:"time"`
+}
+
+// GetTransactionResult getTransaction yanıtından çözümlenen transfer kanıtı
+type GetTransactionResult struct {
+	Slot        uint64   `json:"slot"`
+	Fee         uint64   `json:"fee"`
+	Err         any      `json:"err,omitempty"`
+	Signatures  []string `json:"signatures"`
+	Source      string   `json:"source"`
+	Destination string   `json:"destination"`
+	Lamports    uint64   `json:"lamports"`
 }

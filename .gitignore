@@ -14,6 +14,10 @@ __pycache__/
 secrets/
 *.secret
 config/env.json
+receiver.json
+*.keypair
+*.keypair.json
+id.json
 
 # Build / dagitim
 dist/
@@ -42,6 +46,9 @@ logs/
 cache/
 data/runtime/
 artifacts/tmp/
+*.backup
+*.tmp
+*.before_cfel
 
 # Go
 *.test

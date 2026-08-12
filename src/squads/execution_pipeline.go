@@ -151,10 +151,12 @@ func (p *ExecutionPipeline) Execute(
 	// ============================
 
 	record, err := p.CFEL.Write(
-		"MIOS-PROPOSAL",
-		signature,
-		finality.Slot,
-		finality.Status,
+		CFELInput{
+			ProposalID: "MIOS-PROPOSAL",
+			Signature:  signature,
+			Slot:       finality.Slot,
+			Status:     finality.Status,
+		},
 	)
 
 	if err != nil {

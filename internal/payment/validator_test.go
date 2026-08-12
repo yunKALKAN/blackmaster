@@ -1,6 +1,7 @@
 package payment
 
 import (
+	"math"
 	"testing"
 )
 
@@ -121,5 +122,93 @@ func TestValidateProposal_EmptyNonceAccount(t *testing.T) {
 	// Then
 	if err == nil {
 		t.Error("Beklenen hata: nonce account boş olamaz")
+	}
+}
+
+func TestValidatePlan_Valid(t *testing.T) {
+	validator := NewValidator()
+	plan := &PaymentPlan{
+		PlanID:         "PLAN-000001",
+		TreasuryWallet: "EAACX7cN3PUWtsYPiRAMM1itr54v2pdvj3ADni2vJceu",
+		TotalAmount:    0.001,
+		PaymentCount:   1,
+		Payments: []*Payment{
+			{
+				ID:        "PAY-001",
+				Recipient: "9xQeWvG816bUx9EPjHmaT23yvJ2RwJ5h9565BCoJdN1",
+				Amount:    0.001,
+				Asset:     "SOL",
+			},
+		},
+	}
+
+	if err := validator.ValidatePlan(plan); err != nil {
+		t.Fatalf("valid plan rejected: %v", err)
+	}
+}
+
+func TestValidatePlan_EmptyRecipient(t *testing.T) {
+	validator := NewValidator()
+	plan := &PaymentPlan{
+		PlanID:         "PLAN-000002",
+		TreasuryWallet: "EAACX7cN3PUWtsYPiRAMM1itr54v2pdvj3ADni2vJceu",
+		TotalAmount:    0.001,
+		PaymentCount:   1,
+		Payments: []*Payment{
+			{
+				ID:        "PAY-001",
+				Recipient: "",
+				Amount:    0.001,
+				Asset:     "SOL",
+			},
+		},
+	}
+
+	if err := validator.ValidatePlan(plan); err == nil {
+		t.Error("expected error for empty recipient")
+	}
+}
+
+func TestValidatePlan_ZeroAmount(t *testing.T) {
+	validator := NewValidator()
+	plan := &PaymentPlan{
+		PlanID:         "PLAN-000003",
+		TreasuryWallet: "EAACX7cN3PUWtsYPiRAMM1itr54v2pdvj3ADni2vJceu",
+		TotalAmount:    0,
+		PaymentCount:   1,
+		Payments: []*Payment{
+			{
+				ID:        "PAY-001",
+				Recipient: "9xQeWvG816bUx9EPjHmaT23yvJ2RwJ5h9565BCoJdN1",
+				Amount:    0,
+				Asset:     "SOL",
+			},
+		},
+	}
+
+	if err := validator.ValidatePlan(plan); err == nil {
+		t.Error("expected error for zero amount")
+	}
+}
+
+func TestValidatePlan_NaNAmount(t *testing.T) {
+	validator := NewValidator()
+	plan := &PaymentPlan{
+		PlanID:         "PLAN-000004",
+		TreasuryWallet: "EAACX7cN3PUWtsYPiRAMM1itr54v2pdvj3ADni2vJceu",
+		TotalAmount:    math.NaN(),
+		PaymentCount:   1,
+		Payments: []*Payment{
+			{
+				ID:        "PAY-001",
+				Recipient: "9xQeWvG816bUx9EPjHmaT23yvJ2RwJ5h9565BCoJdN1",
+				Amount:    math.NaN(),
+				Asset:     "SOL",
+			},
+		},
+	}
+
+	if err := validator.ValidatePlan(plan); err == nil {
+		t.Error("expected error for NaN amount")
 	}
 }

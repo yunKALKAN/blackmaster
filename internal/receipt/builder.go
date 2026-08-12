@@ -79,21 +79,31 @@ func (b *receiptBuilder) Build(proposalID, planID string, txCount, succeeded int
 
 // BuildFromExecution Execution'den Receipt oluşturur
 func (b *receiptBuilder) BuildFromExecution(execution *executor.Execution) (*Receipt, error) {
-	receipt := NewReceipt(nextReceiptID(), execution.ProposalID, execution.PlanID, 
+	receipt := NewReceipt(nextReceiptID(), execution.ProposalID, execution.PlanID,
 		execution.Transactions, execution.Succeeded, execution.Failed)
 	receipt.Result = execution.Result
 	receipt.Signature = execution.Signature
+	receipt.TxID = execution.TxID
 	receipt.Slot = execution.Slot
 	receipt.Fee = execution.Fee
+	receipt.Network = execution.Network
+	receipt.Destination = execution.Destination
+	receipt.Amount = execution.Amount
 	receipt.ExplorerURL = execution.ExplorerURL
 	receipt.VerificationStatus = execution.VerificationStatus
-	
+	receipt.CFELID = execution.CFELID
+
+	// Verified execution required for a SUCCESS receipt
+	if receipt.Result == "SUCCESS" && receipt.VerificationStatus != "VERIFIED" {
+		return nil, fmt.Errorf("receipt cannot be SUCCESS without VERIFIED execution")
+	}
+
 	// Sprint 31.3 - Validator hook aktif
 	validator := NewValidator()
 	if err := validator.Validate(receipt); err != nil {
 		return nil, fmt.Errorf("validation hatası: %w", err)
 	}
-	
+
 	return receipt, nil
 }
 
@@ -105,5 +115,28 @@ func (b *ReceiptBuilder) Build(proposalID, planID string, txCount, succeeded int
 
 // BuildFromExecutionReport ExecutionReport'ten Receipt oluşturur (geri uyumluluk için)
 func (b *ReceiptBuilder) BuildFromExecutionReport(report *executor.ExecutionReport) (*Receipt, error) {
-	return b.Build(report.ProposalID, report.PlanID, report.Transactions, report.Succeeded)
+	receipt := NewReceipt(nextReceiptID(), report.ProposalID, report.PlanID,
+		report.Transactions, report.Succeeded, report.Failed)
+	receipt.Result = report.Result
+	receipt.Signature = report.Signature
+	receipt.TxID = report.TxID
+	receipt.Slot = report.Slot
+	receipt.Fee = report.Fee
+	receipt.Network = report.Network
+	receipt.Destination = report.Destination
+	receipt.Amount = report.Amount
+	receipt.ExplorerURL = report.ExplorerURL
+	receipt.VerificationStatus = report.VerificationStatus
+	receipt.CFELID = report.CFELID
+
+	if receipt.Result == "SUCCESS" && receipt.VerificationStatus != "VERIFIED" {
+		return nil, fmt.Errorf("receipt cannot be SUCCESS without VERIFIED execution")
+	}
+
+	validator := NewValidator()
+	if err := validator.Validate(receipt); err != nil {
+		return nil, fmt.Errorf("validation hatası: %w", err)
+	}
+
+	return receipt, nil
 }

@@ -199,3 +199,247 @@ func (r *RPCClient) SendTransaction(ctx context.Context, encodedTx string) (stri
 
 	return signature, nil
 }
+
+func (r *RPCClient) GetLatestBlockhash(ctx context.Context) (string, error) {
+
+	result, err := r.call(
+		ctx,
+		"getLatestBlockhash",
+		[]any{},
+	)
+
+	if err != nil {
+		return "", err
+	}
+
+	resultMap, ok := result.(map[string]any)
+	if !ok {
+		return "", fmt.Errorf("invalid blockhash response")
+	}
+
+	value, ok := resultMap["value"].(map[string]any)
+	if !ok {
+		return "", fmt.Errorf("blockhash value missing")
+	}
+
+	blockhash, ok := value["blockhash"].(string)
+	if !ok {
+		return "", fmt.Errorf("blockhash missing")
+	}
+
+	return blockhash, nil
+}
+
+func (r *RPCClient) GetSignatureStatus(ctx context.Context, signature string) (string, uint64, error) {
+
+	for i := 0; i < 15; i++ {
+
+		result, err := r.call(
+			ctx,
+			"getSignatureStatuses",
+			[]any{
+				[]string{signature},
+			},
+		)
+
+		if err != nil {
+			return "", 0, err
+		}
+
+		resultMap, ok := result.(map[string]any)
+		if !ok {
+			return "UNKNOWN", 0, nil
+		}
+
+		values, ok := resultMap["value"].([]any)
+
+		if ok && len(values) > 0 && values[0] != nil {
+
+			statusMap, ok := values[0].(map[string]any)
+
+			if ok {
+
+				if errValue, exists := statusMap["err"]; exists && errValue != nil {
+					return "FAILED", 0, fmt.Errorf("transaction failed: %v", errValue)
+				}
+
+				var slot uint64
+				if rawSlot, exists := statusMap["slot"].(float64); exists {
+					slot = uint64(rawSlot)
+				}
+
+				if status, ok := statusMap["confirmationStatus"].(string); ok {
+					return status, slot, nil
+				}
+			}
+		}
+
+		time.Sleep(2 * time.Second)
+	}
+
+	return "PENDING", 0, nil
+}
+
+func (r *RPCClient) GetBalance(ctx context.Context, address string) (uint64, error) {
+
+	result, err := r.call(
+		ctx,
+		"getBalance",
+		[]any{
+			address,
+			map[string]any{
+				"commitment": "confirmed",
+			},
+		},
+	)
+
+	if err != nil {
+		return 0, err
+	}
+
+	resultMap, ok := result.(map[string]any)
+	if !ok {
+		return 0, fmt.Errorf("invalid getBalance response")
+	}
+
+	value, ok := resultMap["value"].(float64)
+	if !ok {
+		return 0, fmt.Errorf("getBalance value missing")
+	}
+
+	return uint64(value), nil
+}
+
+func (r *RPCClient) GetTransaction(ctx context.Context, signature string) (*GetTransactionResult, error) {
+
+	result, err := r.call(
+		ctx,
+		"getTransaction",
+		[]any{
+			signature,
+			map[string]any{
+				"encoding":                       "jsonParsed",
+				"commitment":                     "finalized",
+				"maxSupportedTransactionVersion": 0,
+			},
+		},
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if result == nil {
+		return nil, fmt.Errorf("transaction not found: %s", signature)
+	}
+
+	resultMap, ok := result.(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("invalid getTransaction response")
+	}
+
+	var slot uint64
+	if rawSlot, ok := resultMap["slot"].(float64); ok {
+		slot = uint64(rawSlot)
+	}
+
+	meta, ok := resultMap["meta"].(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("getTransaction meta missing")
+	}
+
+	if metaErr, exists := meta["err"]; exists && metaErr != nil {
+		return nil, fmt.Errorf("transaction on-chain error: %v", metaErr)
+	}
+
+	var fee uint64
+	if rawFee, ok := meta["fee"].(float64); ok {
+		fee = uint64(rawFee)
+	}
+
+	transaction, ok := resultMap["transaction"].(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("getTransaction transaction missing")
+	}
+
+	rawSignatures, ok := transaction["signatures"].([]any)
+	if !ok {
+		return nil, fmt.Errorf("getTransaction signatures missing")
+	}
+
+	signatures := make([]string, 0, len(rawSignatures))
+	for _, s := range rawSignatures {
+		if str, ok := s.(string); ok {
+			signatures = append(signatures, str)
+		}
+	}
+
+	message, ok := transaction["message"].(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("getTransaction message missing")
+	}
+
+	rawInstructions, ok := message["instructions"].([]any)
+	if !ok {
+		return nil, fmt.Errorf("getTransaction instructions missing")
+	}
+
+	var source, destination string
+	var lamports uint64
+	found := false
+
+	for _, rawInstr := range rawInstructions {
+
+		instr, ok := rawInstr.(map[string]any)
+		if !ok {
+			continue
+		}
+
+		program, _ := instr["program"].(string)
+		if program != "system" {
+			continue
+		}
+
+		parsed, ok := instr["parsed"].(map[string]any)
+		if !ok {
+			continue
+		}
+
+		instrType, _ := parsed["type"].(string)
+		if instrType != "transfer" {
+			continue
+		}
+
+		info, ok := parsed["info"].(map[string]any)
+		if !ok {
+			continue
+		}
+
+		src, ok1 := info["source"].(string)
+		dst, ok2 := info["destination"].(string)
+		lam, ok3 := info["lamports"].(float64)
+
+		if !ok1 || !ok2 || !ok3 {
+			continue
+		}
+
+		source = src
+		destination = dst
+		lamports = uint64(lam)
+		found = true
+		break
+	}
+
+	if !found {
+		return nil, fmt.Errorf("getTransaction did not find a SystemProgram transfer instruction")
+	}
+
+	return &GetTransactionResult{
+		Slot:        slot,
+		Fee:         fee,
+		Signatures:  signatures,
+		Source:      source,
+		Destination: destination,
+		Lamports:    lamports,
+	}, nil
+}

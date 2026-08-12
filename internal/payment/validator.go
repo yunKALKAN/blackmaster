@@ -2,117 +2,92 @@ package payment
 
 import (
 	"fmt"
+	"math"
+	"strings"
 )
 
-// Validator Payment validator'ı
 type Validator struct{}
 
-// NewValidator yeni bir Payment validator'ı oluşturur
 func NewValidator() *Validator {
 	return &Validator{}
 }
 
-// ValidatePlan Payment planını doğrular
 func (v *Validator) ValidatePlan(plan *PaymentPlan) error {
-	// Plan ID kontrolü
-	if plan.PlanID == "" {
-		return fmt.Errorf("plan ID boş olamaz")
+
+	if plan == nil {
+		return fmt.Errorf("payment plan nil")
 	}
 
-	// Ödeme sayısı kontrolü
-	if plan.PaymentCount == 0 {
-		return fmt.Errorf("plan en az bir ödeme içermelidir")
-	}
-
-	// Toplam tutar kontrolü
-	if plan.TotalAmount <= 0 {
-		return fmt.Errorf("toplam tutar pozitif olmalıdır")
-	}
-
-	// Network kontrolü
-	if plan.Network == "" {
-		return fmt.Errorf("network boş olamaz")
-	}
-
-	// Treasury wallet kontrolü
-	if plan.TreasuryWallet == "" {
+	if strings.TrimSpace(plan.TreasuryWallet) == "" {
 		return fmt.Errorf("treasury wallet boş olamaz")
 	}
 
-	// Ödeme doğrulaması
-	for _, payment := range plan.Payments {
-		if err := v.ValidatePayment(payment); err != nil {
-			return fmt.Errorf("ödeme doğrulama hatası (%s): %w", payment.ID, err)
-		}
+	if plan.TotalAmount <= 0 {
+		return fmt.Errorf("total amount must be greater than zero")
 	}
 
-	// Validation durumunu güncelle
-	plan.Validation = "PASS"
-
-	return nil
-}
-
-// ValidatePayment Payment'ı doğrular
-func (v *Validator) ValidatePayment(payment *Payment) error {
-	if payment.ID == "" {
-		return fmt.Errorf("payment ID boş olamaz")
+	if plan.PaymentCount <= 0 {
+		return fmt.Errorf("payment count must be greater than zero")
 	}
 
-	if payment.Recipient == "" {
-		return fmt.Errorf("recipient boş olamaz")
+	if len(plan.Payments) == 0 {
+		return fmt.Errorf("payments cannot be empty")
 	}
 
-	if payment.Amount <= 0 {
-		return fmt.Errorf("tutar pozitif olmalıdır")
+	payment := plan.Payments[0]
+	if strings.TrimSpace(payment.Recipient) == "" {
+		return fmt.Errorf("payment recipient missing")
 	}
 
-	if payment.Asset == "" {
-		return fmt.Errorf("asset boş olamaz")
+	if payment.Amount <= 0 || math.IsNaN(payment.Amount) || math.IsInf(payment.Amount, 0) {
+		return fmt.Errorf("payment amount must be a positive finite number")
+	}
+
+	if strings.ToUpper(payment.Asset) != "SOL" {
+		return fmt.Errorf("unsupported asset: %s", payment.Asset)
 	}
 
 	return nil
 }
 
-// ValidateProposal Proposal'ı doğrular
 func ValidateProposal(p *Proposal) error {
-	if err := validateBalance(p.Source, p.Amount); err != nil {
-		return err
-	}
-	if err := validateAuthority(p.Signer, p.Threshold); err != nil {
-		return err
-	}
-	if err := validateNonce(p.NonceAccount); err != nil {
-		return err
-	}
-	return nil
-}
 
-// validateBalance Bakiye doğrulaması
-func validateBalance(source string, amount float64) error {
-	if source == "" {
+	if p == nil {
+		return fmt.Errorf("proposal nil")
+	}
+
+	if strings.TrimSpace(p.Source) == "" {
 		return fmt.Errorf("source boş olamaz")
 	}
-	if amount <= 0 {
-		return fmt.Errorf("tutar pozitif olmalıdır")
-	}
-	return nil
-}
 
-// validateAuthority Yetki doğrulaması
-func validateAuthority(signer string, threshold int) error {
-	if signer == "" {
+	if p.Amount <= 0 {
+		return fmt.Errorf("amount must be greater than zero")
+	}
+
+	if strings.TrimSpace(p.Signer) == "" {
 		return fmt.Errorf("signer boş olamaz")
 	}
-	if threshold <= 0 {
+
+	if p.Threshold <= 0 {
 		return fmt.Errorf("threshold pozitif olmalıdır")
 	}
+
+	if strings.TrimSpace(p.NonceAccount) == "" {
+		return fmt.Errorf("nonce account boş olamaz")
+	}
+
 	return nil
 }
 
-// validateNonce Nonce doğrulaması
-func validateNonce(nonceAccount string) error {
-	if nonceAccount == "" {
-		return fmt.Errorf("nonce account boş olamaz")
+func validateBalance(source string, amount float64) error {
+
+	if strings.TrimSpace(source) == "" {
+		return fmt.Errorf("source boş olamaz")
 	}
+
+	if amount <= 0 {
+		return fmt.Errorf("amount must be greater than zero")
+	}
+
 	return nil
 }

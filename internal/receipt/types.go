@@ -15,8 +15,13 @@ type Receipt struct {
 	Version            string    `json:"version"`
 	Mode               string    `json:"mode"`
 	Signature          string    `json:"signature"`
+	TxID               string    `json:"tx_id"`
 	ExplorerURL        string    `json:"explorer_url"`
 	Slot               uint64    `json:"slot"`
 	Fee                float64   `json:"fee"`
+	Network            string    `json:"network"`
+	Destination        string    `json:"destination"`
+	Amount             float64   `json:"amount"`
 	VerificationStatus string    `json:"verification_status"`
+	CFELID             string    `json:"cfel_id"`
 }

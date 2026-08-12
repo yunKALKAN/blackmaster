@@ -24,6 +24,8 @@ type Transaction struct {
 	To     string
 	Amount float64
 
+	Lamports uint64
+
 	solanaTx *solana.Transaction
 
 	Signature string
@@ -154,10 +156,21 @@ func (b *BlockchainAdapter) Build(
 		From:               from,
 		To:                 to,
 		Amount:             amount,
+		Lamports:           lamports,
 		solanaTx:           tx,
-		Fee:                5000,
+		Fee:                0,
 		VerificationStatus: "CREATED",
 	}, nil
+}
+
+func (b *BlockchainAdapter) GetBalance(
+	address string,
+) (uint64, error) {
+
+	return b.rpc.GetBalance(
+		context.Background(),
+		address,
+	)
 }
 
 func (b *BlockchainAdapter) Sign(
@@ -272,14 +285,42 @@ func (b *BlockchainAdapter) Confirm(
 				continue
 			}
 
-			if status == "finalized" {
-
-				tx.Slot = slot
-
-				tx.VerificationStatus = "FINALIZED"
-
-				return nil
+			if status != "finalized" {
+				continue
 			}
+
+			tx.Slot = slot
+
+			result, err := b.rpc.GetTransaction(
+				context.Background(),
+				tx.TxID,
+			)
+			if err != nil {
+				return fmt.Errorf("finalized transaction verification failed: %w", err)
+			}
+
+			if len(result.Signatures) == 0 || result.Signatures[0] != tx.TxID {
+				return fmt.Errorf("signature mismatch: expected %s, got %v", tx.TxID, result.Signatures)
+			}
+
+			if result.Source != tx.From {
+				return fmt.Errorf("source mismatch: expected %s, got %s", tx.From, result.Source)
+			}
+
+			if result.Destination != tx.To {
+				return fmt.Errorf("destination mismatch: expected %s, got %s", tx.To, result.Destination)
+			}
+
+			if result.Lamports != tx.Lamports {
+				return fmt.Errorf("amount mismatch: expected %d lamports, got %d", tx.Lamports, result.Lamports)
+			}
+
+			tx.Slot = result.Slot
+			tx.Fee = float64(result.Fee) / float64(solana.LAMPORTS_PER_SOL)
+
+			tx.VerificationStatus = "VERIFIED"
+
+			return nil
 
 		}
 
@@ -302,6 +343,23 @@ func (b *BlockchainAdapter) ExecuteTransfer(
 
 	if err != nil {
 		return nil, err
+	}
+
+	balance, err := b.GetBalance(from)
+	if err != nil {
+		return nil, fmt.Errorf("treasury balance query failed: %w", err)
+	}
+
+	const feeLamports = 5000
+	reserveLamports := uint64(solana.LAMPORTS_PER_SOL / 1000) // 0.001 SOL reserve
+	required := tx.Lamports + feeLamports + reserveLamports
+
+	if balance < required {
+		return nil, fmt.Errorf(
+			"insufficient treasury balance: need %d lamports, have %d",
+			required,
+			balance,
+		)
 	}
 
 	if err = b.Sign(tx); err != nil {

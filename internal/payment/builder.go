@@ -21,7 +21,10 @@ func NewBuilder() *Builder {
 // Build yeni bir Payment planı oluşturur ve doğrular
 func (b *Builder) Build() (*PaymentPlan, error) {
 	// Plan oluştur
-	plan := b.planGenerator.GeneratePlan()
+	plan, err := b.planGenerator.GeneratePlan()
+	if err != nil {
+		return nil, fmt.Errorf("plan oluşturma hatası: %w", err)
+	}
 
 	// Doğrula
 	if err := b.validator.ValidatePlan(plan); err != nil {

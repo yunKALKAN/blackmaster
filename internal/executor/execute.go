@@ -84,6 +84,14 @@ func (e *Executor) Execute(
 		return nil, fmt.Errorf("wallet not ready")
 	}
 
+	if prop.Network != adapter.network && prop.Network != "Solana" {
+		return nil, fmt.Errorf("network mismatch: proposal=%s adapter=%s", prop.Network, adapter.network)
+	}
+
+	if prop.TreasuryWallet != wallet.PublicKey {
+		return nil, fmt.Errorf("treasury wallet mismatch: proposal=%s wallet=%s", prop.TreasuryWallet, wallet.PublicKey)
+	}
+
 	tx, err := adapter.ExecuteTransfer(
 		wallet.PublicKey,
 		prop.Destination,
@@ -94,6 +102,7 @@ func (e *Executor) Execute(
 	}
 
 	return &Execution{
+		ExecutionID:        tx.TxID,
 		ProposalID:         prop.ProposalID,
 		PlanID:             prop.SourcePlanID,
 		Result:             "SUCCESS",
@@ -102,6 +111,9 @@ func (e *Executor) Execute(
 		TxID:               tx.TxID,
 		Slot:               tx.Slot,
 		Fee:                tx.Fee,
+		Network:            prop.Network,
+		Destination:        prop.Destination,
+		Amount:             prop.Amount,
 		ExplorerURL:        tx.ExplorerURL,
 		Transactions:       prop.PaymentCount,
 		Succeeded:          prop.PaymentCount,

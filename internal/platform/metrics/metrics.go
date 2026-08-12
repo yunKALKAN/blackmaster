@@ -1,101 +1,100 @@
 package metrics
 
 import (
-"sync"
-"sync/atomic"
-"time"
+	"sync"
+	"sync/atomic"
+	"time"
 )
 
 type Counter struct {
-value atomic.Int64
+	value atomic.Int64
 }
 
 func (c *Counter) Inc() {
-c.value.Add(1)
+	c.value.Add(1)
 }
 
 func (c *Counter) Add(v int64) {
-c.value.Add(v)
+	c.value.Add(v)
 }
 
 func (c *Counter) Value() int64 {
-return c.value.Load()
+	return c.value.Load()
 }
 
 type Gauge struct {
-mu sync.RWMutex
-v  float64
+	mu sync.RWMutex
+	v  float64
 }
 
 func (g *Gauge) Set(v float64) {
 
-g.mu.Lock()
-defer g.mu.Unlock()
+	g.mu.Lock()
+	defer g.mu.Unlock()
 
-g.v = v
+	g.v = v
 }
 
 func (g *Gauge) Value() float64 {
 
-g.mu.RLock()
-defer g.mu.RUnlock()
+	g.mu.RLock()
+	defer g.mu.RUnlock()
 
-return g.v
+	return g.v
 }
 
 type Metrics struct {
+	StartedAt time.Time
 
-StartedAt time.Time
+	Counters map[string]*Counter
 
-Counters map[string]*Counter
+	Gauges map[string]*Gauge
 
-Gauges map[string]*Gauge
-
-mu sync.RWMutex
+	mu sync.RWMutex
 }
 
 func New() *Metrics {
 
-return &Metrics{
+	return &Metrics{
 
-StartedAt: time.Now(),
+		StartedAt: time.Now(),
 
-Counters: make(map[string]*Counter),
+		Counters: make(map[string]*Counter),
 
-Gauges: make(map[string]*Gauge),
-}
+		Gauges: make(map[string]*Gauge),
+	}
 }
 
 func (m *Metrics) Counter(name string) *Counter {
 
-m.mu.Lock()
-defer m.mu.Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
 
-if c, ok := m.Counters[name]; ok {
+	if c, ok := m.Counters[name]; ok {
 
-return c
-}
+		return c
+	}
 
-c := &Counter{}
+	c := &Counter{}
 
-m.Counters[name] = c
+	m.Counters[name] = c
 
-return c
+	return c
 }
 
 func (m *Metrics) Gauge(name string) *Gauge {
 
-m.mu.Lock()
-defer m.mu.Unlock()
+	m.mu.Lock()
+	defer m.mu.Unlock()
 
-if g, ok := m.Gauges[name]; ok {
+	if g, ok := m.Gauges[name]; ok {
 
-return g
-}
+		return g
+	}
 
-g := &Gauge{}
+	g := &Gauge{}
 
-m.Gauges[name] = g
+	m.Gauges[name] = g
 
-return g
+	return g
 }

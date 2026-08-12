@@ -1,9 +1,7 @@
 package bootstrap
 
-type BootstrapStage interface{
+type BootstrapStage interface {
+	Name() string
 
-Name() string
-
-Run(*Builder) error
-
+	Run(*Builder) error
 }

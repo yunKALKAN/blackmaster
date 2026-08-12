@@ -5,20 +5,20 @@ import (
 	"time"
 )
 
-// ProposalBuilder Proposal oluşturucu
+// ProposalBuilder Proposal oluÃ…Å¸turucu
 type ProposalBuilder struct {
 	nextProposalID int
 }
 
-// NewProposalBuilder yeni bir Proposal oluşturucu oluşturur
+// NewProposalBuilder yeni bir Proposal oluÃ…Å¸turucu oluÃ…Å¸turur
 func NewProposalBuilder() *ProposalBuilder {
 	return &ProposalBuilder{
 		nextProposalID: 1,
 	}
 }
 
-// Build Proposal oluşturur
-func (b *ProposalBuilder) Build(proposalID, sourcePlanID, network, treasuryWallet string, paymentCount int) (*Proposal, error) {
+// Build Proposal oluÃ…Å¸turur
+func (b *ProposalBuilder) Build(proposalID, sourcePlanID, network, treasuryWallet, destination string, amount float64, paymentCount int) (*Proposal, error) {
 	proposalID = fmt.Sprintf("PROP-%06d", b.nextProposalID)
 	b.nextProposalID++
 
@@ -28,6 +28,8 @@ func (b *ProposalBuilder) Build(proposalID, sourcePlanID, network, treasuryWalle
 		CreatedAt:      time.Now(),
 		Network:        network,
 		TreasuryWallet: treasuryWallet,
+		Destination:    destination,
+		Amount:         amount,
 		PaymentCount:   paymentCount,
 		Validation:     "PENDING",
 		Ready:          false,

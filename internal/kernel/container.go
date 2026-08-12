@@ -1,6 +1,6 @@
 package kernel
 
-func (k *Kernel) Container() interface{}{
+func (k *Kernel) Container() interface{} {
 
-return k.container
+	return k.container
 }

@@ -1,14 +1,14 @@
-﻿package app
+package app
 
 import "github.com/mucize/mios/internal/bootstrap/runtime"
 
 func (a *App) Bootstrap() error {
 
-rt := runtime.New()
+	rt := runtime.New()
 
-if err := rt.Start(); err != nil {
-return err
-}
+	if err := rt.Start(); err != nil {
+		return err
+	}
 
-return nil
+	return nil
 }

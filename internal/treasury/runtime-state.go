@@ -5,8 +5,8 @@ import "time"
 // RuntimeState çalışma zamanı durumunu temsil eder
 // Bu durum Configuration Registry'den türetilmiş (derived) veridir
 type RuntimeState struct {
-	GeneratedAt time.Time `json:"generated_at"`
-	Health      Health    `json:"health"`
+	GeneratedAt time.Time     `json:"generated_at"`
+	Health      Health        `json:"health"`
 	Wallets     []WalletState `json:"wallets"`
 	Vaults      []VaultState  `json:"vaults"`
 	Policies    []PolicyState `json:"policies"`
@@ -14,21 +14,21 @@ type RuntimeState struct {
 
 // Health çalışma zamanı sağlık durumu
 type Health struct {
-	Status           string `json:"status"` // HEALTHY, WARNING, CRITICAL
-	RPCStatus        string `json:"rpc_status"`
+	Status           string    `json:"status"` // HEALTHY, WARNING, CRITICAL
+	RPCStatus        string    `json:"rpc_status"`
 	LastVerification time.Time `json:"last_verification"`
-	VerificationPass bool   `json:"verification_pass"`
+	VerificationPass bool      `json:"verification_pass"`
 }
 
 // WalletState cüzdan çalışma zamanı durumu
 type WalletState struct {
-	WalletID         string    `json:"wallet_id"`
-	Address          string    `json:"address"`
-	Balance          uint64    `json:"balance"`
-	Nonce            uint64    `json:"nonce"`
-	Health           string    `json:"health"`
-	LastVerified     time.Time `json:"last_verified"`
-	ConfirmationStatus string `json:"confirmation_status"`
+	WalletID           string    `json:"wallet_id"`
+	Address            string    `json:"address"`
+	Balance            uint64    `json:"balance"`
+	Nonce              uint64    `json:"nonce"`
+	Health             string    `json:"health"`
+	LastVerified       time.Time `json:"last_verified"`
+	ConfirmationStatus string    `json:"confirmation_status"`
 }
 
 // VaultState vault çalışma zamanı durumu
@@ -53,37 +53,37 @@ type PolicyState struct {
 
 // RuntimeSnapshot çalışma zamanı anlık görüntüsü
 type RuntimeSnapshot struct {
-	SnapshotID       string       `json:"snapshot_id"`
-	Timestamp        time.Time    `json:"timestamp"`
-	RuntimeState     RuntimeState `json:"runtime_state"`
+	SnapshotID          string              `json:"snapshot_id"`
+	Timestamp           time.Time           `json:"timestamp"`
+	RuntimeState        RuntimeState        `json:"runtime_state"`
 	VerificationSummary VerificationSummary `json:"verification_summary"`
 }
 
 // VerificationSummary doğrulama özeti
 type VerificationSummary struct {
-	TotalWallets  int `json:"total_wallets"`
-	VerifiedWallets int `json:"verified_wallets"`
-	FailedWallets int `json:"failed_wallets"`
-	TotalVaults   int `json:"total_vaults"`
-	VerifiedVaults int `json:"verified_vaults"`
-	FailedVaults  int `json:"failed_vaults"`
-	OverallStatus string `json:"overall_status"`
+	TotalWallets    int    `json:"total_wallets"`
+	VerifiedWallets int    `json:"verified_wallets"`
+	FailedWallets   int    `json:"failed_wallets"`
+	TotalVaults     int    `json:"total_vaults"`
+	VerifiedVaults  int    `json:"verified_vaults"`
+	FailedVaults    int    `json:"failed_vaults"`
+	OverallStatus   string `json:"overall_status"`
 }
 
 // RuntimeService çalışma zamanı servisi
 type RuntimeService struct {
-	registry      *Registry
+	registry       *Registry
 	eventPublisher *EventPublisher
-	state         RuntimeState
-	snapshots     []RuntimeSnapshot
+	state          RuntimeState
+	snapshots      []RuntimeSnapshot
 }
 
 // NewRuntimeService yeni bir çalışma zamanı servisi oluşturur
 func NewRuntimeService(registry *Registry, eventPublisher *EventPublisher) *RuntimeService {
 	return &RuntimeService{
-		registry:      registry,
+		registry:       registry,
 		eventPublisher: eventPublisher,
-		snapshots:     make([]RuntimeSnapshot, 0),
+		snapshots:      make([]RuntimeSnapshot, 0),
 	}
 }
 
@@ -105,12 +105,12 @@ func (rs *RuntimeService) UpdateState() error {
 	// Wallet state güncelleme
 	for _, wallet := range rs.registry.GetWallets() {
 		walletState := WalletState{
-			WalletID:         wallet.ID,
-			Address:          wallet.Address,
-			Balance:          0, // RPC'den çekilecek
-			Nonce:            0, // RPC'den çekilecek
-			Health:           "HEALTHY",
-			LastVerified:     time.Now(),
+			WalletID:           wallet.ID,
+			Address:            wallet.Address,
+			Balance:            0, // RPC'den çekilecek
+			Nonce:              0, // RPC'den çekilecek
+			Health:             "HEALTHY",
+			LastVerified:       time.Now(),
 			ConfirmationStatus: "CONFIRMED",
 		}
 		rs.state.Wallets = append(rs.state.Wallets, walletState)
@@ -145,7 +145,7 @@ func (rs *RuntimeService) UpdateState() error {
 	// Event yayınla
 	rs.eventPublisher.Publish(EventTypeRuntimeUpdated, "RuntimeService", map[string]interface{}{
 		"wallet_count": len(rs.state.Wallets),
-		"vault_count": len(rs.state.Vaults),
+		"vault_count":  len(rs.state.Vaults),
 		"policy_count": len(rs.state.Policies),
 	})
 
@@ -179,7 +179,7 @@ func (rs *RuntimeService) CreateSnapshot() RuntimeSnapshot {
 	// Event yayınla
 	rs.eventPublisher.Publish(EventTypeSnapshotCreated, "RuntimeService", map[string]interface{}{
 		"snapshot_id": snapshot.SnapshotID,
-		"timestamp": snapshot.Timestamp,
+		"timestamp":   snapshot.Timestamp,
 	})
 
 	return snapshot

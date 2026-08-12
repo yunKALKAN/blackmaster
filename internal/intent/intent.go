@@ -1,42 +1,41 @@
-﻿package intent
+package intent
 
 import "time"
 
 // Intent represents a validated user action.
 type Intent struct {
+	ID string
 
-ID string
+	Action string
 
-Action string
+	Target string
 
-Target string
+	Actor string
 
-Actor string
+	CreatedAt time.Time
 
-CreatedAt time.Time
-
-Metadata map[string]string
+	Metadata map[string]string
 }
 
 func New(
-id string,
-action string,
-target string,
-actor string,
+	id string,
+	action string,
+	target string,
+	actor string,
 ) *Intent {
 
-return &Intent{
+	return &Intent{
 
-ID: id,
+		ID: id,
 
-Action: action,
+		Action: action,
 
-Target: target,
+		Target: target,
 
-Actor: actor,
+		Actor: actor,
 
-CreatedAt: time.Now().UTC(),
+		CreatedAt: time.Now().UTC(),
 
-Metadata: map[string]string{},
-}
+		Metadata: map[string]string{},
+	}
 }

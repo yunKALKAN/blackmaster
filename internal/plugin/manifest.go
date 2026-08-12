@@ -1,18 +1,17 @@
 package plugin
 
 type Manifest struct {
+	ID string
 
-ID string
+	Name string
 
-Name string
+	Version string
 
-Version string
+	Author string
 
-Author string
+	Description string
 
-Description string
+	DependsOn []string
 
-DependsOn []string
-
-AutoStart bool
+	AutoStart bool
 }

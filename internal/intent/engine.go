@@ -1,20 +1,20 @@
-﻿package intent
+package intent
 
 // Engine is the main entry point for processing intents.
 type Engine struct {
-handlers *Handlers
+	handlers *Handlers
 }
 
 func NewEngine() *Engine {
-return &Engine{
-handlers: NewHandlers(),
-}
+	return &Engine{
+		handlers: NewHandlers(),
+	}
 }
 
 func (e *Engine) Register(action string, fn Handler) {
-e.handlers.Register(action, fn)
+	e.handlers.Register(action, fn)
 }
 
 func (e *Engine) Execute(i *Intent) error {
-return e.handlers.Dispatch(i)
+	return e.handlers.Dispatch(i)
 }

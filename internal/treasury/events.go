@@ -4,30 +4,30 @@ import "time"
 
 // Event Treasury olayları için temel yapı
 type Event struct {
-	EventID     string                 `json:"event_id"`
-	EventType   string                 `json:"event_type"`
-	Timestamp   time.Time              `json:"timestamp"`
-	Actor       string                 `json:"actor"`
-	Data        map[string]interface{} `json:"data"`
-	Hash        string                 `json:"hash"`
-	Signature   string                 `json:"signature,omitempty"`
+	EventID   string                 `json:"event_id"`
+	EventType string                 `json:"event_type"`
+	Timestamp time.Time              `json:"timestamp"`
+	Actor     string                 `json:"actor"`
+	Data      map[string]interface{} `json:"data"`
+	Hash      string                 `json:"hash"`
+	Signature string                 `json:"signature,omitempty"`
 }
 
 // EventType olay tipleri
 const (
-	EventTypeWalletVerified   = "WalletVerified"
-	EventTypeVaultVerified     = "VaultVerified"
-	EventTypePolicyEvaluated   = "PolicyEvaluated"
-	EventTypeApprovalGranted   = "ApprovalGranted"
-	EventTypeApprovalRejected  = "ApprovalRejected"
-	EventTypeExecutionStarted  = "ExecutionStarted"
+	EventTypeWalletVerified     = "WalletVerified"
+	EventTypeVaultVerified      = "VaultVerified"
+	EventTypePolicyEvaluated    = "PolicyEvaluated"
+	EventTypeApprovalGranted    = "ApprovalGranted"
+	EventTypeApprovalRejected   = "ApprovalRejected"
+	EventTypeExecutionStarted   = "ExecutionStarted"
 	EventTypeExecutionSucceeded = "ExecutionSucceeded"
-	EventTypeExecutionFailed   = "ExecutionFailed"
-	EventTypeReceiptIssued     = "ReceiptIssued"
-	EventTypeAuditCommitted    = "AuditCommitted"
-	EventTypeRuntimeUpdated    = "RuntimeUpdated"
-	EventTypeSnapshotCreated   = "SnapshotCreated"
-	EventTypeModeChanged       = "ModeChanged"
+	EventTypeExecutionFailed    = "ExecutionFailed"
+	EventTypeReceiptIssued      = "ReceiptIssued"
+	EventTypeAuditCommitted     = "AuditCommitted"
+	EventTypeRuntimeUpdated     = "RuntimeUpdated"
+	EventTypeSnapshotCreated    = "SnapshotCreated"
+	EventTypeModeChanged        = "ModeChanged"
 )
 
 // EventPublisher olay yayıncısı

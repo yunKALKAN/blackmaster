@@ -19,12 +19,12 @@ func (p *MultiSigPolicy) Evaluate(request *TransferRequest) *PolicyResult {
 			Status:     "FAIL",
 			Message:    "1000 üzeri işlemler Multi-Sig gerektirir",
 			Details: map[string]interface{}{
-				"amount": request.Amount,
+				"amount":    request.Amount,
 				"threshold": 1000,
 			},
 		}
 	}
-	
+
 	return &PolicyResult{
 		PolicyName: p.Name(),
 		Status:     "PASS",
@@ -64,19 +64,19 @@ func (p *DailyLimitPolicy) Evaluate(request *TransferRequest) *PolicyResult {
 			Message:    "Günlük limit aşıldı",
 			Details: map[string]interface{}{
 				"daily_limit": p.dailyLimit,
-				"daily_used": p.dailyUsed,
-				"requested": request.Amount,
+				"daily_used":  p.dailyUsed,
+				"requested":   request.Amount,
 			},
 		}
 	}
-	
+
 	return &PolicyResult{
 		PolicyName: p.Name(),
 		Status:     "PASS",
 		Message:    "Günlük limit kontrolü geçti",
 		Details: map[string]interface{}{
 			"daily_limit": p.dailyLimit,
-			"daily_used": p.dailyUsed,
+			"daily_used":  p.dailyUsed,
 		},
 	}
 }
@@ -108,31 +108,31 @@ func (p *MaxTransferPolicy) Evaluate(request *TransferRequest) *PolicyResult {
 			Message:    "Maksimum transfer limiti aşıldı",
 			Details: map[string]interface{}{
 				"max_transfer": p.maxTransfer,
-				"requested": request.Amount,
+				"requested":    request.Amount,
 			},
 		}
 	}
-	
+
 	return &PolicyResult{
 		PolicyName: p.Name(),
 		Status:     "PASS",
 		Message:    "Maksimum transfer kontrolü geçti",
 		Details: map[string]interface{}{
 			"max_transfer": p.maxTransfer,
-			"requested": request.Amount,
+			"requested":    request.Amount,
 		},
 	}
 }
 
 // TreasuryReservePolicy treasury rezerv politikası
 type TreasuryReservePolicy struct {
-	minReserve float64
+	minReserve     float64
 	currentBalance float64
 }
 
 func NewTreasuryReservePolicy(minReserve, currentBalance float64) *TreasuryReservePolicy {
 	return &TreasuryReservePolicy{
-		minReserve: minReserve,
+		minReserve:     minReserve,
 		currentBalance: currentBalance,
 	}
 }
@@ -152,22 +152,22 @@ func (p *TreasuryReservePolicy) Evaluate(request *TransferRequest) *PolicyResult
 			Status:     "FAIL",
 			Message:    "Treasury rezerv limiti altına düşülemez",
 			Details: map[string]interface{}{
-				"min_reserve": p.minReserve,
+				"min_reserve":     p.minReserve,
 				"current_balance": p.currentBalance,
-				"requested": request.Amount,
-				"remaining": p.currentBalance - request.Amount,
+				"requested":       request.Amount,
+				"remaining":       p.currentBalance - request.Amount,
 			},
 		}
 	}
-	
+
 	return &PolicyResult{
 		PolicyName: p.Name(),
 		Status:     "PASS",
 		Message:    "Treasury rezerv kontrolü geçti",
 		Details: map[string]interface{}{
-			"min_reserve": p.minReserve,
+			"min_reserve":     p.minReserve,
 			"current_balance": p.currentBalance,
-			"remaining": p.currentBalance - request.Amount,
+			"remaining":       p.currentBalance - request.Amount,
 		},
 	}
 }

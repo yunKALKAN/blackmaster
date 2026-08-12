@@ -2,16 +2,14 @@ package bootstrap
 
 import "github.com/mucize/mios/internal/core"
 
-type Builder struct{
-
-container *core.Container
-
+type Builder struct {
+	container *core.Container
 }
 
-func NewBuilder(c *core.Container)*Builder{
+func NewBuilder(c *core.Container) *Builder {
 
-return &Builder{
+	return &Builder{
 
-container:c,
-}
+		container: c,
+	}
 }

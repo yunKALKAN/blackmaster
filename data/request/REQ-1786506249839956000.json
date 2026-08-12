@@ -1,0 +1,31 @@
+{
+  "id": "REQ-1786506249839956000",
+  "kind": "request",
+  "payload": {
+    "id": "REQ-1786506249839956000",
+    "destination": "4Nke7gCmKW2FTwkRMoFKLeQvbMDhRqVHCNv8qgZ4HV82",
+    "amount": 0.001,
+    "network": "devnet",
+    "status": "SUCCESS",
+    "confirmation": "FINALIZED",
+    "meta_err": "null",
+    "source": "BDYonxiQxZ7vy55FEHHQg9TtwrHViF7WXiZm7P8t9y5F",
+    "fee": 0.000005,
+    "payment_id": "PAY-001",
+    "plan_id": "PLAN-000001",
+    "proposal_id": "PROP-000001",
+    "signature": "2eeppsLP8KzrriRwNQfmxYq2Hr87RPM5RdwU1sBmTw4Xnh23RHw47C9JSUk1fenXQpKGYp9mibQLrk5GPUmzBTEF",
+    "tx_id": "2eeppsLP8KzrriRwNQfmxYq2Hr87RPM5RdwU1sBmTw4Xnh23RHw47C9JSUk1fenXQpKGYp9mibQLrk5GPUmzBTEF",
+    "slot": 483087235,
+    "cfel_id": "CFEL-2eeppsLP",
+    "receipt_id": "RCPT-d8b197ffe48f73945f7a6a38dbc53fd2",
+    "audit_id": "AUDIT-38b6481807d86810",
+    "explorer_url": "https://explorer.solana.com/tx/2eeppsLP8KzrriRwNQfmxYq2Hr87RPM5RdwU1sBmTw4Xnh23RHw47C9JSUk1fenXQpKGYp9mibQLrk5GPUmzBTEF",
+    "created_at": "2026-08-12T06:44:09.839956+03:00",
+    "completed_at": "2026-08-12T06:44:09.839956+03:00"
+  },
+  "meta": {
+    "proposal": "PROP-000001",
+    "signature": "2eeppsLP8KzrriRwNQfmxYq2Hr87RPM5RdwU1sBmTw4Xnh23RHw47C9JSUk1fenXQpKGYp9mibQLrk5GPUmzBTEF"
+  }
+}

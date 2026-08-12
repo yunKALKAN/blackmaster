@@ -5,34 +5,34 @@ import "time"
 // ExecutionContext yürütme bağlamını temsil eder
 // Bu bağlam Registry ve Runtime'ten tek bir nesne içinde toplanır
 type ExecutionContext struct {
-	ContextID    string        `json:"context_id"`
-	CreatedAt    time.Time     `json:"created_at"`
-	Actor        string        `json:"actor"`
-	Chain        string        `json:"chain"`
-	Network      string        `json:"network"`
-	
+	ContextID string    `json:"context_id"`
+	CreatedAt time.Time `json:"created_at"`
+	Actor     string    `json:"actor"`
+	Chain     string    `json:"chain"`
+	Network   string    `json:"network"`
+
 	// Configuration (Registry'den)
-	Wallet       *Wallet       `json:"wallet"`
-	Vault        *Vault        `json:"vault"`
-	Policy       *Policy       `json:"policy"`
-	
+	Wallet *Wallet `json:"wallet"`
+	Vault  *Vault  `json:"vault"`
+	Policy *Policy `json:"policy"`
+
 	// Runtime State (Runtime'ten)
 	RuntimeState *RuntimeState `json:"runtime_state"`
-	
+
 	// Approval
-	ApprovalState string        `json:"approval_state"`
-	ApprovalStage int           `json:"approval_stage"`
-	
+	ApprovalState string `json:"approval_state"`
+	ApprovalStage int    `json:"approval_stage"`
+
 	// Execution
-	ExecutionID   string        `json:"execution_id"`
-	ExecutionStatus string      `json:"execution_status"`
+	ExecutionID     string `json:"execution_id"`
+	ExecutionStatus string `json:"execution_status"`
 }
 
 // ExecutionContextBuilder yürütme bağlamı oluşturucu
 type ExecutionContextBuilder struct {
-	registry      *Registry
+	registry       *Registry
 	runtimeService *RuntimeService
-	context       *ExecutionContext
+	context        *ExecutionContext
 }
 
 // NewExecutionContextBuilder yeni bir yürütme bağlamı oluşturucu oluşturur
@@ -139,7 +139,7 @@ func (b *ExecutionContextBuilder) Build() (*ExecutionContext, error) {
 	if b.context.Network == "" {
 		return nil, &ValidationError{Message: "Network gerekli"}
 	}
-	
+
 	b.context.ContextID = generateContextID()
 	return b.context, nil
 }

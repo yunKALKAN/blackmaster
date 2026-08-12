@@ -17,17 +17,17 @@ func LoadRealWallets() (*Registry, error) {
 	}
 
 	var realWallets struct {
-		Version    string `json:"version"`
-		Chain      string `json:"chain"`
-		Network    string `json:"network"`
-		Wallets    []struct {
-			ID           string   `json:"id"`
-			Name         string   `json:"name"`
-			Address      string   `json:"address"`
-			Role         string   `json:"role"`
-			Status       string   `json:"status"`
-			BalanceTRY   float64  `json:"balance_try"`
-			Permissions  []string `json:"permissions"`
+		Version string `json:"version"`
+		Chain   string `json:"chain"`
+		Network string `json:"network"`
+		Wallets []struct {
+			ID          string   `json:"id"`
+			Name        string   `json:"name"`
+			Address     string   `json:"address"`
+			Role        string   `json:"role"`
+			Status      string   `json:"status"`
+			BalanceTRY  float64  `json:"balance_try"`
+			Permissions []string `json:"permissions"`
 		} `json:"wallets"`
 	}
 
@@ -107,13 +107,13 @@ func GetRealWalletSummary() (map[string]interface{}, error) {
 	}
 
 	summary := map[string]interface{}{
-		"total_wallets":    registry.GetWalletCount(),
-		"total_vaults":     registry.GetVaultCount(),
-		"total_policies":   registry.GetPolicyCount(),
-		"chain":            "ethereum",
-		"network":          "mainnet",
-		"security_level":   "MULTI_SIG + 2STAGE_APPROVAL",
-		"loaded_at":        time.Now(),
+		"total_wallets":  registry.GetWalletCount(),
+		"total_vaults":   registry.GetVaultCount(),
+		"total_policies": registry.GetPolicyCount(),
+		"chain":          "ethereum",
+		"network":        "mainnet",
+		"security_level": "MULTI_SIG + 2STAGE_APPROVAL",
+		"loaded_at":      time.Now(),
 	}
 
 	return summary, nil

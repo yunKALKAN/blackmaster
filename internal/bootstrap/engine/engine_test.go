@@ -1,62 +1,62 @@
-﻿package engine
+package engine
 
 import (
-"testing"
+	"testing"
 
-"github.com/mucize/mios/internal/module"
+	"github.com/mucize/mios/internal/module"
 )
 
 func TestNew(t *testing.T) {
 
-e := New()
+	e := New()
 
-if e == nil {
-t.Fatal("engine is nil")
-}
+	if e == nil {
+		t.Fatal("engine is nil")
+	}
 
-if e.Container() == nil {
-t.Fatal("container is nil")
-}
+	if e.Container() == nil {
+		t.Fatal("container is nil")
+	}
 
-if e.Lifecycle() == nil {
-t.Fatal("lifecycle is nil")
-}
+	if e.Lifecycle() == nil {
+		t.Fatal("lifecycle is nil")
+	}
 
-if len(e.Modules()) != 0 {
-t.Fatal("expected no modules")
-}
+	if len(e.Modules()) != 0 {
+		t.Fatal("expected no modules")
+	}
 }
 
 func TestRegister(t *testing.T) {
 
-e := New()
+	e := New()
 
-e.Register(module.New("logger"))
+	e.Register(module.New("logger"))
 
-if len(e.Modules()) != 1 {
-t.Fatal("module not registered")
-}
+	if len(e.Modules()) != 1 {
+		t.Fatal("module not registered")
+	}
 }
 
 func TestStartStop(t *testing.T) {
 
-e := New()
+	e := New()
 
-e.Register(module.New("logger"))
+	e.Register(module.New("logger"))
 
-if err := e.Start(); err != nil {
-t.Fatal(err)
-}
+	if err := e.Start(); err != nil {
+		t.Fatal(err)
+	}
 
-if !e.Lifecycle().Running() {
-t.Fatal("engine should be running")
-}
+	if !e.Lifecycle().Running() {
+		t.Fatal("engine should be running")
+	}
 
-if err := e.Stop(); err != nil {
-t.Fatal(err)
-}
+	if err := e.Stop(); err != nil {
+		t.Fatal(err)
+	}
 
-if e.Lifecycle().Running() {
-t.Fatal("engine should be stopped")
-}
+	if e.Lifecycle().Running() {
+		t.Fatal("engine should be stopped")
+	}
 }

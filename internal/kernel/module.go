@@ -1,58 +1,56 @@
-﻿package kernel
+package kernel
 
 // Module represents a kernel managed component.
 type Module interface {
+	Name() string
 
-Name() string
+	Requires() []string
 
-Requires() []string
+	Start() error
 
-Start() error
-
-Stop() error
+	Stop() error
 }
 
 // NamedModule is a temporary implementation.
 type NamedModule struct {
+	name string
 
-name string
-
-requires []string
+	requires []string
 }
 
 func NewNamedModule(
-name string,
-requires ...string,
+	name string,
+	requires ...string,
 ) *NamedModule {
 
-return &NamedModule{
+	return &NamedModule{
 
-name: name,
+		name: name,
 
-requires: requires,
-}
+		requires: requires,
+	}
 }
 
 func (m *NamedModule) Name() string {
 
-return m.name
+	return m.name
 }
 
 func (m *NamedModule) Requires() []string {
 
-out := make([]string, len(m.requires))
+	out := make([]string, len(m.requires))
 
-copy(out, m.requires)
+	copy(out, m.requires)
 
-return out
+	return out
 }
 
 func (m *NamedModule) Start() error {
 
-return nil
+	return nil
 }
 
 func (m *NamedModule) Stop() error {
 
-return nil
+	return nil
 }

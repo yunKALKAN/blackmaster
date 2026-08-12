@@ -1,0 +1,122 @@
+package payment
+
+import (
+	"fmt"
+
+	"github.com/mucize/mios/internal/executor"
+	"github.com/mucize/mios/internal/proposal"
+	"github.com/mucize/mios/src/squads"
+)
+
+// ExecuteService Payment execute servisi
+type ExecuteService struct {
+	proposalValidator *proposal.Validator
+
+	executor        *executor.Executor
+	reportGenerator *executor.ReportGenerator
+
+	walletRuntime     *executor.WalletRuntime
+	blockchainAdapter *executor.BlockchainAdapter
+
+	settlementExecutor *squads.SettlementExecutor
+}
+
+// NewExecuteService yeni bir Execute servisi oluşturur
+func NewExecuteService() *ExecuteService {
+
+	walletRuntime := executor.NewWalletRuntime()
+	walletRuntime.Load()
+
+	blockchainAdapter := executor.NewBlockchainAdapter(
+		"devnet",
+		"solana",
+		"https://api.devnet.solana.com",
+	)
+
+	rpcURL := "https://api.devnet.solana.com"
+
+	pipeline := squads.NewExecutionPipeline(
+		squads.NewTransactionSerializer(),
+		squads.NewSolanaLiveAdapter(rpcURL),
+		squads.NewSignatureVerifier(rpcURL),
+		squads.NewFinalityChecker(rpcURL),
+		squads.NewCFELWriter(),
+	)
+
+	settlementExecutor := squads.NewSettlementExecutor(
+		pipeline,
+	)
+
+	return &ExecuteService{
+		proposalValidator: proposal.NewValidator(),
+
+		executor:        executor.NewExecutor(),
+		reportGenerator: executor.NewReportGenerator(),
+
+		walletRuntime:     walletRuntime,
+		blockchainAdapter: blockchainAdapter,
+
+		settlementExecutor: settlementExecutor,
+	}
+}
+
+// Execute Proposal'ı yürütür
+func (s *ExecuteService) Execute(
+	prop *proposal.Proposal,
+	broadcast bool,
+) (*executor.ExecutionReport, error) {
+
+	if err := s.proposalValidator.Validate(prop); err != nil {
+		return nil, fmt.Errorf(
+			"proposal doğrulama hatası: %w",
+			err,
+		)
+	}
+
+	var execution *executor.Execution
+	var err error
+
+	if broadcast {
+
+		settlementResult, err := s.settlementExecutor.ExecuteSettlement(
+			[]byte(prop.ProposalID),
+		)
+
+		if err != nil {
+			return nil, fmt.Errorf(
+				"settlement execution hatası: %w",
+				err,
+			)
+		}
+
+		execution = &executor.Execution{
+			ProposalID: prop.ProposalID,
+			Signature:  settlementResult.Signature,
+			Result:     "SUCCESS",
+			Mode:       "BROADCAST",
+			VerificationStatus: settlementResult.Status,
+		}
+
+	} else {
+
+		request := &executor.ExecuteRequest{
+			ProposalID:   prop.ProposalID,
+			PlanID:       prop.SourcePlanID,
+			Transactions: prop.PaymentCount,
+			DryRun:       true,
+		}
+
+		execution, err = s.executor.ExecuteFromRequest(request)
+
+		if err != nil {
+			return nil, fmt.Errorf(
+				"execution hatası: %w",
+				err,
+			)
+		}
+	}
+
+	report := s.reportGenerator.GenerateReport(execution)
+
+	return report, nil
+}

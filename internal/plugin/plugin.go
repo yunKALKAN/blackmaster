@@ -3,10 +3,9 @@ package plugin
 import "context"
 
 type Plugin interface {
+	Manifest() Manifest
 
-Manifest() Manifest
+	Start(context.Context) error
 
-Start(context.Context) error
-
-Stop(context.Context) error
+	Stop(context.Context) error
 }

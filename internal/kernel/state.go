@@ -1,9 +1,9 @@
 package kernel
 
-func (k *Kernel) State() State{
+func (k *Kernel) State() State {
 
-k.mu.RLock()
-defer k.mu.RUnlock()
+	k.mu.RLock()
+	defer k.mu.RUnlock()
 
-return k.state
+	return k.state
 }

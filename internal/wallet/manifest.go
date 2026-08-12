@@ -2,9 +2,9 @@ package wallet
 
 // Manifest Wallet Registry manifest'ini temsil eder
 type Manifest struct {
-	Name        string
-	Version     string
-	Author      string
+	Name         string
+	Version      string
+	Author       string
 	Dependencies []string
 	Capabilities []string
 }

@@ -1,30 +1,30 @@
-﻿package intent
+package intent
 
 import "testing"
 
 func TestPipelineExecute(t *testing.T) {
 
-p := NewPipeline()
+	p := NewPipeline()
 
-executed := false
+	executed := false
 
-p.Register("wallet.list", func(i *Intent) error {
-executed = true
-return nil
-})
+	p.Register("wallet.list", func(i *Intent) error {
+		executed = true
+		return nil
+	})
 
-intent := New(
-"pipeline-1",
-"wallet.list",
-"default",
-"user",
-)
+	intent := New(
+		"pipeline-1",
+		"wallet.list",
+		"default",
+		"user",
+	)
 
-if err := p.Execute(intent); err != nil {
-t.Fatal(err)
-}
+	if err := p.Execute(intent); err != nil {
+		t.Fatal(err)
+	}
 
-if !executed {
-t.Fatal("pipeline did not execute handler")
-}
+	if !executed {
+		t.Fatal("pipeline did not execute handler")
+	}
 }

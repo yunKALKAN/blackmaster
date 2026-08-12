@@ -1,0 +1,25 @@
+{
+  "id": "REQ-1786503880958065300",
+  "kind": "request",
+  "payload": {
+    "id": "REQ-1786503880958065300",
+    "destination": "4Nke7gCmKW2FTwkRMoFKLeQvbMDhRqVHCNv8qgZ4HV82",
+    "amount": 0.001,
+    "network": "devnet",
+    "status": "SUCCESS",
+    "payment_id": "PAY-001",
+    "plan_id": "PLAN-000002",
+    "proposal_id": "PROP-000002",
+    "signature": "WZubCAnWWe2StWCVNCvV2T81YfNWWoGDqdykrymChJcKFp6JBcaMo27n5Y6fB8Ms6xFdhNLayMVejbdNvquZQ4Q",
+    "tx_id": "WZubCAnWWe2StWCVNCvV2T81YfNWWoGDqdykrymChJcKFp6JBcaMo27n5Y6fB8Ms6xFdhNLayMVejbdNvquZQ4Q",
+    "slot": 483079736,
+    "cfel_id": "CFEL-WZubCAnW",
+    "explorer_url": "https://explorer.solana.com/tx/WZubCAnWWe2StWCVNCvV2T81YfNWWoGDqdykrymChJcKFp6JBcaMo27n5Y6fB8Ms6xFdhNLayMVejbdNvquZQ4Q",
+    "created_at": "2026-08-12T06:04:40.9580653+03:00",
+    "completed_at": "2026-08-12T06:04:40.9580653+03:00"
+  },
+  "meta": {
+    "proposal": "PROP-000002",
+    "signature": "WZubCAnWWe2StWCVNCvV2T81YfNWWoGDqdykrymChJcKFp6JBcaMo27n5Y6fB8Ms6xFdhNLayMVejbdNvquZQ4Q"
+  }
+}

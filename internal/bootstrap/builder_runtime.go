@@ -2,10 +2,10 @@ package bootstrap
 
 import "github.com/mucize/mios/internal/runtime"
 
-func (b *Builder) Runtime() error{
+func (b *Builder) Runtime() error {
 
-r:=runtime.New()
+	r := runtime.New()
 
-return b.container.Register("runtime",r)
+	return b.container.Register("runtime", r)
 
 }

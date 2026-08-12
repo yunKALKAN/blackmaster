@@ -4,13 +4,13 @@ import "time"
 
 // RuntimeDescriptor Treasury runtime descriptor'ı
 type RuntimeDescriptor struct {
-	DomainName    string    `json:"domain_name"`
-	RuntimeID     string    `json:"runtime_id"`
-	StartTime     time.Time `json:"start_time"`
-	Status        string    `json:"status"`
-	Health        string    `json:"health"`
-	Version       string    `json:"version"`
-	Environment   string    `json:"environment"`
+	DomainName  string    `json:"domain_name"`
+	RuntimeID   string    `json:"runtime_id"`
+	StartTime   time.Time `json:"start_time"`
+	Status      string    `json:"status"`
+	Health      string    `json:"health"`
+	Version     string    `json:"version"`
+	Environment string    `json:"environment"`
 }
 
 // GetRuntimeDescriptor Treasury runtime descriptor'ını döndürür

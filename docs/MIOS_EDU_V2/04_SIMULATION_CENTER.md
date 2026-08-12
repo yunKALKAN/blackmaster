@@ -1,0 +1,22 @@
+﻿# Simulation Center Expansion
+
+- Digital Twin
+- AGV
+- AMR
+- CNC
+- Vision Inspection
+- Robot Welding
+- Robot Painting
+- Energy Monitoring
+- Factory Network
+- OPC-UA
+- EtherCAT
+- TwinCAT
+- Codesys
+- Motion Control
+- Servo
+- PID
+- Safety PLC
+- Historian
+- MES Integration
+- ERP Integration

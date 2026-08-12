@@ -29,12 +29,13 @@ func banner() {
 
 func main() {
 	_ = app.New()
-	banner()
 
 	// CLI argümanlarını kontrol et
 	if len(os.Args) < 2 {
+		banner()
 		fmt.Println("Kullanım: mios <komut>")
 		fmt.Println("Komutlar:")
+		fmt.Println("  version - Versiyon bilgisi")
 		fmt.Println("  wallet list - Cüzdanları listele")
 		fmt.Println("  chain status - Blockchain durumunu göster")
 		fmt.Println("  treasury status - Treasury durumunu göster")
@@ -48,6 +49,13 @@ func main() {
 	}
 
 	command := os.Args[1]
+
+	if command == "version" || command == "--version" || command == "-v" {
+		fmt.Println(Version)
+		os.Exit(0)
+	}
+
+	banner()
 
 	switch command {
 	case "wallet":

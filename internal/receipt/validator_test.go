@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-func TestValidator_Validate_Success(t *testing.T) {
+func TestValidator_Validate_Pending(t *testing.T) {
 	// Given
 	validator := NewValidator()
 	receipt := &Receipt{
@@ -13,12 +13,42 @@ func TestValidator_Validate_Success(t *testing.T) {
 		ProposalID:   "PROP-000001",
 		PlanID:       "PLAN-000001",
 		CreatedAt:    time.Now(),
-		Result:       "SUCCESS",
+		Result:       "PENDING",
 		Transactions: 12,
 		Succeeded:    12,
 		Failed:       0,
 		Version:      "1.0.0",
 		Mode:         "RECEIPT",
+	}
+
+	// When
+	err := validator.Validate(receipt)
+
+	// Then
+	if err != nil {
+		t.Fatalf("Validation başarısız: %v", err)
+	}
+}
+
+func TestValidator_Validate_VerifiedSuccess(t *testing.T) {
+	// Given
+	validator := NewValidator()
+	receipt := &Receipt{
+		ReceiptID:          "RCPT-000002",
+		ProposalID:         "PROP-000001",
+		PlanID:             "PLAN-000001",
+		CreatedAt:          time.Now(),
+		Result:             "SUCCESS",
+		VerificationStatus: "VERIFIED",
+		Signature:          "5x...realSignature",
+		TxID:               "5x...realSignature",
+		Slot:               123456789,
+		CFELID:             "CFEL-5x...",
+		Transactions:       1,
+		Succeeded:          1,
+		Failed:             0,
+		Version:            "1.0.0",
+		Mode:               "RECEIPT",
 	}
 
 	// When

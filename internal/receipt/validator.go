@@ -40,8 +40,27 @@ func (v *Validator) Validate(receipt *Receipt) error {
 	}
 
 	// Result kontrolü
-	if receipt.Result != "SUCCESS" && receipt.Result != "FAILED" {
-		return fmt.Errorf("result yalnızca SUCCESS veya FAILED olabilir")
+	if receipt.Result != "SUCCESS" && receipt.Result != "FAILED" && receipt.Result != "PENDING" {
+		return fmt.Errorf("result yalnızca SUCCESS, FAILED veya PENDING olabilir")
+	}
+
+	// SUCCESS requires real verified on-chain evidence
+	if receipt.Result == "SUCCESS" {
+		if receipt.VerificationStatus != "VERIFIED" {
+			return fmt.Errorf("SUCCESS receipt requires VERIFIED status")
+		}
+		if receipt.Signature == "" {
+			return fmt.Errorf("SUCCESS receipt requires a signature")
+		}
+		if receipt.TxID == "" {
+			return fmt.Errorf("SUCCESS receipt requires a txid")
+		}
+		if receipt.Slot == 0 {
+			return fmt.Errorf("SUCCESS receipt requires a slot")
+		}
+		if receipt.CFELID == "" {
+			return fmt.Errorf("SUCCESS receipt requires a CFEL ID")
+		}
 	}
 
 	return nil

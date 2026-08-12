@@ -59,14 +59,17 @@ func (b *receiptBuilder) Build(proposalID, planID string, txCount, succeeded int
 		failed = 0
 	}
 
-	result := "SUCCESS"
+	result := "PENDING"
+	status := "PENDING"
 	if failed > 0 {
 		result = "FAILED"
+		status = "FAILED"
 	}
 
 	id := nextReceiptID()
 	receipt := NewReceipt(id, proposalID, planID, txCount, succeeded, failed)
 	receipt.Result = result
+	receipt.VerificationStatus = status
 
 	// Sprint 31.3 - Validator hook aktif
 	validator := NewValidator()

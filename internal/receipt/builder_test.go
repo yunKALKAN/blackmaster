@@ -47,7 +47,7 @@ func TestNewReceipt(t *testing.T) {
 	}
 }
 
-func TestBuilder_Build_Success(t *testing.T) {
+func TestBuilder_Build_Pending(t *testing.T) {
 	// Given
 	builder := NewBuilder()
 	proposalID := "PROP-000001"
@@ -80,8 +80,11 @@ func TestBuilder_Build_Success(t *testing.T) {
 	if receipt.Failed != 0 {
 		t.Errorf("Beklenen Failed: 0, alınan: %d", receipt.Failed)
 	}
-	if receipt.Result != "SUCCESS" {
-		t.Errorf("Beklenen Result: SUCCESS, alınan: %s", receipt.Result)
+	if receipt.Result != "PENDING" {
+		t.Errorf("Beklenen Result: PENDING, alınan: %s", receipt.Result)
+	}
+	if receipt.VerificationStatus != "PENDING" {
+		t.Errorf("Beklenen VerificationStatus: PENDING, alınan: %s", receipt.VerificationStatus)
 	}
 }
 

@@ -6,6 +6,7 @@ import (
 	"github.com/mucize/mios/internal/config"
 	"github.com/mucize/mios/internal/executor"
 	"github.com/mucize/mios/internal/proposal"
+	"github.com/mucize/mios/internal/receipt"
 	"github.com/mucize/mios/src/squads"
 )
 
@@ -15,6 +16,8 @@ type ExecuteService struct {
 	reportGenerator   *executor.ReportGenerator
 	walletRuntime     *executor.WalletRuntime
 	cfelWriter        *squads.CFELWriter
+	receiptBuilder    receipt.Builder
+	auditLedger       *executor.AuditLedger
 }
 
 func NewExecuteService() *ExecuteService {
@@ -27,6 +30,8 @@ func NewExecuteService() *ExecuteService {
 		reportGenerator:   executor.NewReportGenerator(),
 		walletRuntime:     walletRuntime,
 		cfelWriter:        squads.NewCFELWriter(),
+		receiptBuilder:    receipt.NewBuilder(),
+		auditLedger:       executor.NewAuditLedger(),
 	}
 }
 
@@ -91,6 +96,15 @@ func (s *ExecuteService) Execute(
 				return nil, fmt.Errorf("cfel write failed: %w", err)
 			}
 			execution.CFELID = record.ID
+
+			receipt, err := s.receiptBuilder.BuildFromExecution(execution)
+			if err != nil {
+				return nil, fmt.Errorf("receipt build failed: %w", err)
+			}
+			execution.ReceiptID = receipt.ReceiptID
+
+			audit := s.auditLedger.RecordFromExecution(execution, receipt.ReceiptID)
+			execution.AuditID = audit.AuditID
 		}
 	} else {
 		request := &executor.ExecuteRequest{

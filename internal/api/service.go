@@ -128,6 +128,8 @@ func (s *APIService) ExecuteTransaction(req PaymentRequest) (*TransactionRespons
 		TxID:        report.TxID,
 		Slot:        int64(report.Slot),
 		CFELID:      report.CFELID,
+		ReceiptID:   report.ReceiptID,
+		AuditID:     report.AuditID,
 		ExplorerURL: report.ExplorerURL,
 		CreatedAt:   now,
 		CompletedAt: now,

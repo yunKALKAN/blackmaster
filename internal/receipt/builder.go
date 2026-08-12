@@ -11,6 +11,7 @@ import (
 // Builder Receipt builder interface'i
 type Builder interface {
 	Build(proposalID, planID string, txCount, succeeded int) (*Receipt, error)
+	BuildFromExecution(execution *executor.Execution) (*Receipt, error)
 }
 
 type receiptBuilder struct{}
@@ -114,6 +115,11 @@ func (b *receiptBuilder) BuildFromExecution(execution *executor.Execution) (*Rec
 func (b *ReceiptBuilder) Build(proposalID, planID string, txCount, succeeded int) (*Receipt, error) {
 	builder := NewBuilder()
 	return builder.Build(proposalID, planID, txCount, succeeded)
+}
+
+// BuildFromExecution Execution'den Receipt oluşturur
+func (b *ReceiptBuilder) BuildFromExecution(execution *executor.Execution) (*Receipt, error) {
+	return NewBuilder().BuildFromExecution(execution)
 }
 
 // BuildFromExecutionReport ExecutionReport'ten Receipt oluşturur (geri uyumluluk için)

@@ -52,7 +52,9 @@ func (r *ReportGenerator) GenerateReport(
 		// Verification
 		VerificationStatus: execution.VerificationStatus,
 
-		// CFEL Evidence ID
-		CFELID: execution.CFELID,
+		// Evidence IDs
+		CFELID:    execution.CFELID,
+		ReceiptID: execution.ReceiptID,
+		AuditID:   execution.AuditID,
 	}
 }

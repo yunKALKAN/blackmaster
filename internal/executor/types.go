@@ -44,6 +44,8 @@ type Execution struct {
 
 	VerificationStatus string
 	CFELID             string
+	ReceiptID          string
+	AuditID            string
 }
 
 type ExecutionReport struct {
@@ -76,4 +78,6 @@ type ExecutionReport struct {
 
 	VerificationStatus string
 	CFELID             string
+	ReceiptID          string
+	AuditID            string
 }

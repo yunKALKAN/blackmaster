@@ -18,7 +18,7 @@ import (
 	treasurydomain "github.com/mucize/mios/internal/treasury"
 )
 
-const Version = "0.7.0"
+const Version = "0.8.0"
 
 func banner() {
 	fmt.Println("======================================")

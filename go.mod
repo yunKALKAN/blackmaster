@@ -1,6 +1,6 @@
 module github.com/mucize/mios
 
-go 1.26.3
+go 1.26.6
 
 require (
 	github.com/gagliardetto/solana-go v1.22.0
